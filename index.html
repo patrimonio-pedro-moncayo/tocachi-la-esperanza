@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tocachi y La Esperanza en 3D</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exposición de museo para la comunidad, con el rigor de un informe de levantamiento patrimonial.
+   IDEA: una mesa de luz de levantamiento: la iglesia flota sobre su cuadrícula, con brújula, ficha y plano de ubicación.
+   PICTURE: el visor 3D a pantalla completa es la portada; la nube gira sola hasta que la tocas.
+   COLOUR and TYPE: grafito profundo en el visor; blanco cal o noche en el resto; carmín de teja como acento; rampa prusia→turquesa→ámbar→carmín para alturas. Literata + Inter.
+   LAYOUT: portada inmersiva; las dos iglesias lado a lado con mapa; guía de uso; cómo se hizo; ficha técnica y descargas. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10131a,#e8eaef);--soft:light-dark(#596070,#98a0af);--line:light-dark(#e3e5eb,#242a34);--panel:light-dark(#f4f4f2,#151922);--red:#d8323c;--blue:light-dark(#0b4f8a,#7cb6ee);--stage:#0a0c10;--glass:rgba(14,17,23,.72);--gline:rgba(255,255,255,.12);--gink:#eef1f5;--gsoft:#a3abb9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.06;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:var(--blue)}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+.band{padding:clamp(44px,6vw,92px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:13px;color:var(--soft)}
+.lead{font-size:18px;color:var(--soft)}
+.alt{background:var(--panel)}
+
+/* ---------- portada / visor ---------- */
+.hero{position:relative;height:100svh;min-height:560px;max-height:1000px;background:radial-gradient(120% 90% at 50% 38%,#1b2230 0%,#0f131a 45%,#07080b 100%);color:var(--gink);overflow:hidden}
+.hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hero canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;inset:0;width:100%;height:100%;display:block;outline:none;pointer-events:none}
+.hero.exploring canvas{pointer-events:auto;touch-action:none}
+.hero canvas{transition:opacity .45s ease}.hero canvas.fade{opacity:0}
+.pick{transition:border-color .3s,box-shadow .3s}.pick.active{border-color:rgba(255,107,115,.75);box-shadow:0 0 0 1px rgba(255,107,115,.35)}
+/* portada: la nube gira de fondo y la página se desliza normal; el 3D se maneja solo en modo explorar */
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,11,.82) 0%,rgba(7,8,11,.35) 48%,rgba(7,8,11,0) 70%),linear-gradient(0deg,rgba(7,8,11,.85) 0%,rgba(7,8,11,0) 40%);pointer-events:none;transition:opacity .5s;z-index:1}
+.hero.exploring::after{opacity:0}
+.hero .panel,.hero .hud,.hero .compass,.hero .toggle,.hero .exit{opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.hero.exploring .panel,.hero.exploring .hud,.hero.exploring .compass,.hero.exploring .exit{opacity:1;visibility:visible}
+.ltools{position:absolute;top:14px;left:max(3vw,16px);z-index:5;display:flex;gap:8px}
+.exit.help{width:44px;justify-content:center;padding:0;font-size:17px;font-weight:600}
+.howto{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:rgba(7,8,11,.6)}
+.howto[hidden]{display:none}
+.hcard{width:min(420px,100%);background:#141821;border:1px solid var(--gline);border-radius:22px;padding:22px;color:var(--gink);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}}
+.hcard h2{font-size:24px;margin:0 0 14px;color:#fff}
+.hcard ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+.hcard li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;font-size:15px;line-height:1.4}
+.hcard li svg{width:44px;height:44px;padding:9px;border-radius:12px;background:rgba(255,255,255,.06)}
+.hcard li b{color:#fff}
+.hchk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--gsoft);margin-bottom:14px;cursor:pointer;min-height:32px}
+.hchk input{width:18px;height:18px;accent-color:var(--red)}
+.hcard .go{width:100%;justify-content:center}
+.exit{position:static;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--gline);color:var(--gink);font:500 14px Inter,sans-serif;cursor:pointer}
+.hero.exploring .top{opacity:0;pointer-events:none}
+.top{transition:opacity .3s}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px;pointer-events:auto;max-width:620px}
+.pick{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--gline);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pick .tag{display:inline-block;vertical-align:middle;margin-left:10px;font:600 11px Inter,sans-serif;color:#10131a;background:#f2d44c;padding:3px 8px;border-radius:999px}
+.pick .yr{font:600 24px/1 Literata,serif;color:#ff6b73}
+.pick b{font:600 18px Literata,serif;color:#fff}
+.pick small{color:var(--gsoft);font-size:13px}
+.pick .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pick button,.pick a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;border:1px solid var(--gline);background:rgba(255,255,255,.06);color:var(--gink)}
+.pick button.on{background:var(--red);border-color:var(--red);color:#fff}
+.cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--gsoft);font-size:13px;text-decoration:none;transition:opacity .3s}
+.cue svg{width:20px;height:20px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.hero.exploring .cue,.hero.exploring .sample{opacity:0;pointer-events:none}
+/* menú fijo para moverse por la página */
+.subnav{position:sticky;top:0;z-index:20;background:rgba(10,12,16,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #222833}
+.subnav .scroll{display:flex;gap:4px;padding:8px max(3vw,12px);max-width:1240px;margin:0 auto}
+.subnav a{flex:none;color:#e6e9ef;text-decoration:none;font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.subnav a:hover,.subnav a.cur{background:rgba(255,255,255,.1)}
+.subnav a.cta{background:var(--red);color:#fff}
+html{scroll-padding-top:64px}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(3vw,16px);pointer-events:none;z-index:3}
+.brand{font:600 15px Inter,sans-serif;display:flex;align-items:center;gap:10px;pointer-events:auto}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(216,50,60,.25)}
+.nav{display:flex;gap:2px;pointer-events:auto;flex-wrap:wrap}
+.nav a{color:var(--gink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.title{position:absolute;left:max(3vw,16px);top:50%;transform:translateY(-46%);max-width:640px;z-index:2;transition:opacity .5s,transform .5s;pointer-events:none}
+.title h1{font-size:clamp(34px,5vw,60px);text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.title p{color:#c9cfda;font-size:17px;margin-top:14px;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.title .acts{display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto;margin-top:8px}
+.hero.exploring .title{opacity:0;transform:translateY(calc(-46% + 16px));visibility:hidden}
+.hero.exploring .title .acts,.hero.exploring .picks{pointer-events:none}
+.go{display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;border:0;border-radius:999px;font:600 15px Inter,sans-serif;padding:0 22px;min-height:48px;cursor:pointer;box-shadow:0 10px 30px rgba(216,50,60,.35);text-decoration:none}
+.go.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--gline);color:var(--gink)}
+.go svg{width:18px;height:18px}
+.sample{position:absolute;left:max(3vw,16px);bottom:18px;font-size:12px;color:var(--gsoft);z-index:2}
+.hud{position:absolute;right:max(3vw,16px);bottom:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;z-index:2;pointer-events:none}
+.chip{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gink);font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--gline);white-space:nowrap}
+.chip b{color:#fff;font-weight:600}
+.compass{position:absolute;top:76px;right:calc(max(3vw,16px) + 316px);width:58px;height:58px;z-index:2;pointer-events:none}
+.compass svg{width:100%;height:100%;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(7,8,11,.66);z-index:4;font-size:15px;color:var(--gsoft)}
+.msg[hidden]{display:none}
+.toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-8px);z-index:6;background:#fff;color:#10131a;font:500 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.msg{pointer-events:none}.msg .go{pointer-events:auto}
+.hero:not(.exploring) .msg{background:transparent;align-items:start;padding-top:90px}
+.hero:not(.exploring) .msg b{font-size:16px;font-family:Inter,sans-serif}
+.msg b{display:block;font-family:Literata,serif;font-size:24px;color:#fff;margin-bottom:6px}
+.msg>div{max-width:440px}
+.msg .go{margin-top:16px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--red);margin:0 auto 14px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+
+/* panel de cristal */
+.panel{position:absolute;top:16px;right:max(3vw,16px);width:296px;max-height:calc(100% - 80px);overflow-y:auto;background:var(--glass);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid var(--gline);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px;z-index:3;color:var(--gink)}
+.panel h3{font:600 13px Inter,sans-serif;color:var(--gsoft);margin:0 0 8px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:12px;border:1px solid var(--gline);background:rgba(255,255,255,.04);min-height:44px;font-size:15px;font-weight:500}
+.item small{display:block;color:var(--gsoft);font-size:13px;font-weight:400}
+.item:hover{background:rgba(255,255,255,.08)}
+.item[aria-pressed=true]{border-color:var(--red);background:rgba(216,50,60,.16)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px}
+.seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.seg5 button{font-size:12.5px;padding:0 2px}
+#cbar p{margin:4px 8px 2px;font:13px Inter,sans-serif;color:var(--gink);opacity:.8}
+#cbar #cDone{background:#fff;color:#10131a}
+.tbar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:stretch;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.hero.exploring .tbar{opacity:1;visibility:visible}
+.mbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:16px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--gline);color:var(--gink);font:500 14px Inter,sans-serif;cursor:pointer}
+.mbtn svg{width:18px;height:18px}
+.mbtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.mbtn.on:not([aria-pressed=true]){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.mbar{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:5;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--gline);border-radius:16px;padding:6px;text-align:center;max-width:calc(100% - 24px)}
+.mbar[hidden]{display:none}
+.hero:not(.exploring) .mbar{display:none}
+.mtools{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.mtools button{border:0;background:transparent;color:var(--gink);font:500 14px Inter,sans-serif;min-height:38px;padding:0 14px;border-radius:11px;cursor:pointer}
+.mtools button[aria-pressed=true]{background:#fff;color:#10131a}
+.mtools .clr{color:#ff8a92}
+.mbar p{margin:4px 6px 2px;font-size:13px;color:var(--gsoft);max-width:none}
+#mlabels{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.mlabel{position:absolute;transform:translate(-50%,-140%);background:#fff;color:#10131a;font:600 13px/1.25 Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center}
+.mlabel small{display:block;font-weight:500;font-size:11px;color:#596070}
+.hero.measuring canvas{cursor:crosshair}
+.vtoggle{width:220px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--gline);border-radius:16px;padding:3px;}
+.vtoggle[hidden]{display:none}
+.vtoggle .seg{background:transparent;padding:0}
+.vtoggle .seg button{min-height:40px;color:var(--gink)}
+.vtoggle .seg button[aria-pressed=true]{background:#fff;color:#10131a}
+.seg button{border:0;background:transparent;color:var(--gink);font:500 14px Inter,sans-serif;min-height:40px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#10131a}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.ramp{height:6px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,#0b4f8a,#1f9e9e,#f2d44c,#c1121f)}
+.ramp+div{display:flex;justify-content:space-between;font-size:12px;color:var(--gsoft);margin-top:4px}
+.panel label{font-size:14px;display:flex;justify-content:space-between;margin-bottom:2px;color:var(--gink)}
+input[type=range]{width:100%;accent-color:var(--red);height:30px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{border:1px solid var(--gline);background:rgba(255,255,255,.05);color:var(--gink);font:500 14px Inter,sans-serif;min-height:44px;border-radius:12px;cursor:pointer;padding:0 8px}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.wide{grid-column:1/-1;border-style:dashed}
+.btn[aria-pressed=true]{background:#fff;color:#10131a}
+input[type=file]{display:none}
+.toggle{display:none}
+.item:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #7cb6ee;outline-offset:2px}
+
+/* ---------- iglesias ---------- */
+.churches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,32px);margin-top:30px}
+.church{background:var(--bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.map{position:relative;aspect-ratio:16/10;background:#151922;overflow:hidden}
+.map{margin:0}.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.church:hover .map img{transform:scale(1.04)}.map:has(img)::after{content:'';position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(to top,rgba(10,12,16,.55),transparent);pointer-events:none}.map figcaption{z-index:1}.map figcaption{position:absolute;left:12px;bottom:10px;font-size:12px;color:#e8eaef;background:rgba(10,12,16,.7);padding:4px 10px;border-radius:999px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.cbody{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.era{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.era b{font:600 clamp(30px,4vw,42px)/1 Literata,serif;color:var(--red)}
+.era span{color:var(--soft);font-size:14px}
+.cbody .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pill.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill svg{width:16px;height:16px}
+
+/* ---------- guía ---------- */
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:28px}
+.card{background:var(--panel);border-radius:18px;padding:22px}
+.alt .card{background:var(--bg)}
+.card>svg{width:100%;height:110px;display:block;margin-bottom:14px}
+.card ul{margin:0;padding-left:18px}.card li{margin-bottom:6px}
+.card h3{font-size:20px}
+kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+
+/* ---------- método ---------- */
+.tech{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:28px}
+.tech .card>svg{height:72px;width:72px;margin-bottom:12px}
+.tech p{font-size:15px;margin:0 0 10px}
+.tech small{display:block;color:var(--soft);font-size:13px;border-top:1px solid var(--line);padding-top:10px;line-height:1.5}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:clamp(36px,5vw,60px)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}
+.flow li{counter-increment:f;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.flow li::before{content:counter(f);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 14px Inter,sans-serif}
+.lim li{margin-bottom:10px}
+.uses{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.uses span{padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px}
+.alt .uses span{background:var(--bg)}
+
+/* ---------- datos ---------- */
+details{border:1px solid var(--line);border-radius:16px;padding:0 20px;margin-top:24px;background:var(--bg)}
+summary{cursor:pointer;font:600 17px Inter,sans-serif;padding:18px 0;min-height:44px;list-style-position:outside}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;font-size:13px;color:var(--soft)}
+td.n{white-space:nowrap}
+.dlb{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.pend{color:var(--soft);font-size:14px}
+footer{background:var(--stage);color:var(--gsoft);font-size:14px}
+footer p{margin:0 0 6px}
+.scroll{overflow-x:auto}
+
+@media(max-width:1080px){.tech{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:none}}
+@media(max-width:980px){.guide{grid-template-columns:minmax(0,1fr)}.guide .card{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}.guide .card>svg{margin:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .churches{grid-template-columns:minmax(0,1fr)}
+  .title{top:auto;bottom:54px;right:16px;transform:none}
+  .hero.exploring .title{transform:translateY(16px)}
+  .title h1{font-size:clamp(30px,8.5vw,40px)}.title p{font-size:15px;margin-top:10px}
+  .picks{gap:8px;margin-top:14px}
+  .title{bottom:62px}.title p{display:none}
+  .pick{padding:12px}.pick .yr{font-size:19px}.pick b{font-size:15px;line-height:1.2}.pick small{display:none}
+  .pick .row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.pick button,.pick a{width:100%;min-height:38px;font-size:13px;padding:0 8px}
+  .cue{bottom:10px;font-size:12px;white-space:nowrap}
+  .hero::after{background:linear-gradient(0deg,rgba(7,8,11,.92) 0%,rgba(7,8,11,.6) 45%,rgba(7,8,11,.1) 75%)}
+  .compass{top:auto;bottom:66px;right:16px;width:46px;height:46px}
+  .hero.exploring .toggle{opacity:1;visibility:visible}
+  .toggle{display:inline-flex;position:absolute;right:16px;top:12px;z-index:5;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gink);border:1px solid var(--gline);border-radius:999px;min-height:44px;padding:0 16px;font:500 14px Inter,sans-serif;cursor:pointer}
+  .panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:68%;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .35s}
+  .hero.open .panel{transform:none}
+  .hud{left:16px;right:16px;justify-content:flex-start}
+  .hud .chip:nth-child(n+2){display:none}
+  .sample{display:none}
+  .tbar{top:auto;bottom:62px}.vtoggle{width:176px}.mbtn{padding:0 14px}
+  .mbar{top:auto;bottom:116px;width:calc(100% - 24px)}.mtools button{padding:0 10px;font-size:13px}
+  .exit{padding:0 14px}.exit .lg{display:none}.exit.help{padding:0}
+}
+
+@media(max-width:600px){.tech{grid-template-columns:minmax(0,1fr)}.guide .card{grid-template-columns:minmax(0,1fr)}.guide .card>svg{height:90px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+
+/* ---------- portada en escenario: título arriba, las dos iglesias grandes al centro, tarjetas abajo ---------- */
+.hero::after{background:linear-gradient(180deg,rgba(7,8,11,.78) 0%,rgba(7,8,11,.2) 26%,rgba(7,8,11,0) 45%,rgba(7,8,11,0) 62%,rgba(7,8,11,.88) 100%)}
+.title{inset:0;top:0;left:0;right:0;transform:none;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:86px max(3vw,16px) 52px;text-align:center}
+.title .head{max-width:820px}
+.title h1{font-size:clamp(32px,4.2vw,58px)}
+.title p{margin:12px auto 0;font-size:16px;max-width:60ch}
+.picks{width:min(1080px,100%);max-width:none;margin-top:0;gap:clamp(12px,4vw,64px);text-align:left}
+.pick{padding:14px 18px}
+.pick .row{margin-top:8px}
+.hero.exploring .title{transform:translateY(16px)}
+@media(max-width:760px){
+  .title{padding:62px 14px 46px}
+  .title h1{font-size:clamp(28px,7.6vw,38px)}
+  .title p{display:none}
+  .picks{gap:8px}
+  .pick{padding:12px}
+  .hero::after{background:linear-gradient(180deg,rgba(7,8,11,.7) 0%,rgba(7,8,11,0) 22%,rgba(7,8,11,0) 55%,rgba(7,8,11,.9) 100%)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="hero" id="hero" aria-label="Visor 3D de las iglesias">
+  <canvas id="cv" tabindex="0" aria-label="Nube de puntos en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
+
+  <div class="top">
+    <div class="brand"><i></i>Patrimonio digital · Pedro Moncayo</div>
+    <nav class="nav"><a href="#iglesias">Las iglesias</a><a href="#metodo">Cómo se hizo</a><a href="#datos">Datos</a></nav>
+  </div>
+
+  <div class="title">
+    <div class="head"><h1>Tocachi y La Esperanza, punto por punto</h1>
+    <p>El levantamiento digital de dos iglesias patrimoniales del cantón Pedro Moncayo, en Pichincha, para recorrer en 3D desde el navegador. Gira, acércate y mira cada detalle sin instalar nada.</p></div>
+    <div class="picks" id="picks"></div>
+  </div>
+
+  <div class="ltools"><button class="exit" type="button" id="bExit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg><span>Volver<span class="lg"> a la portada</span></span></button><button class="exit help" type="button" id="bHelp" aria-label="Cómo moverse">?</button></div>
+  <div class="howto" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoT" hidden><div class="hcard"><h2 id="howtoT">Cómo moverte en 3D</h2><ul id="howtoL"></ul><label class="hchk"><input type="checkbox" id="howtoNo"> No volver a mostrar</label><button class="go" type="button" id="howtoOk">Entendido</button></div></div>
+  <a class="cue" href="#iglesias">Desliza para ver más<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></a>
+
+  <div class="compass" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="rgba(14,17,23,.72)" stroke="rgba(255,255,255,.18)"/><g id="needle"><path d="M30 8 L36 30 L24 30Z" fill="#d8323c"/><path d="M30 52 L36 30 L24 30Z" fill="#cfd5df"/><text x="30" y="6.5" text-anchor="middle" font-size="7" font-family="Inter,sans-serif" font-weight="600" fill="#fff">N</text></g><circle cx="30" cy="30" r="2.4" fill="#0e1116"/></svg></div>
+
+  <button class="toggle" type="button" id="bPanel" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Ajustes</button>
+
+  <aside class="panel" id="panel">
+    <div><h3>Elige una iglesia</h3><div class="list" id="list"></div></div>
+    <div>
+      <h3>Color</h3>
+      <div class="seg" id="colorSeg">
+        <button type="button" data-m="rgb" aria-pressed="true">Real</button>
+        <button type="button" data-m="alt" aria-pressed="false">Altura</button>
+        <button type="button" data-m="uni" aria-pressed="false">Neutro</button>
+      </div>
+      <div id="legend" hidden><div class="ramp"></div><div><span>0 m</span><span id="hi"></span></div></div>
+    </div>
+    <div><h3>Ver desde</h3><div class="seg seg5" id="dirSeg"><button type="button" data-d="top">Arriba</button><button type="button" data-d="n">Norte</button><button type="button" data-d="s">Sur</button><button type="button" data-d="e">Este</button><button type="button" data-d="w">Oeste</button></div></div>
+    <div id="sizeBox"><label for="size"><span>Tamaño del punto</span><span id="sizeV">2,5</span></label><input type="range" id="size" min="1" max="8" step="0.5" value="2.5"></div>
+    <div class="btns">
+      <button class="btn" type="button" id="bReset">Centrar</button>
+      <button class="btn" type="button" id="bSpin" aria-pressed="true">Girar sola</button>
+      <button class="btn" type="button" id="bGrid" aria-pressed="true">Cuadrícula</button>
+      <button class="btn" type="button" id="bRot">Enderezar 90°</button>
+      <button class="btn" type="button" id="bFull">Pantalla completa</button>
+      <button class="btn wide" type="button" id="bFile">Abrir un archivo propio (.las, .ply)</button>
+      <input type="file" id="file" accept=".las,.ply">
+    </div>
+  </aside>
+
+  <div class="tbar" id="tbar">
+    <div class="vtoggle" id="viewBox" hidden><div class="seg seg2" id="viewSeg" role="group" aria-label="Vista"><button type="button" data-v="pts" aria-pressed="true">Puntos</button><button type="button" data-v="mesh" aria-pressed="false">Sólido</button></div></div>
+    <button class="mbtn" type="button" id="bMeasure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Medir</button>
+    <button class="mbtn" type="button" id="bCut" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Cortar</button>
+  </div>
+  <div class="mbar" id="cbar" hidden>
+    <div class="mtools"><button type="button" id="cReset" class="clr">Quitar corte</button><button type="button" id="cDone">Listo</button></div>
+    <p>Arrastra las esferas rojas para recortar la iglesia y ver por dentro.</p>
+  </div>
+  <div class="mbar" id="mbar" hidden>
+    <div class="mtools" role="group" aria-label="Herramientas de medición">
+      <button type="button" data-t="dist" aria-pressed="true">Distancia</button><button type="button" data-t="ang" aria-pressed="false">Ángulo</button><button type="button" data-t="rad" aria-pressed="false">Radio</button><button type="button" data-t="clear" class="clr">Borrar</button>
+    </div>
+    <p id="mhint">Toca 2 puntos sobre la iglesia.</p>
+  </div>
+  <div id="mlabels"></div>
+  <div class="hud" aria-live="polite"><span class="chip" id="hudName">Cargando…</span><span class="chip" id="hudPts"></span><span class="chip" id="hudSize"></span></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sample">Versión web para el navegador.</div>
+  <div class="msg" id="msg"><div><div class="spin"></div><b>Preparando el visor</b>Un momento…</div></div>
+</section>
+
+<nav class="subnav" aria-label="Secciones"><div class="scroll"><a class="cta" href="#hero" data-go>Visor 3D</a><a href="#iglesias">Las iglesias</a><a href="#tocachi">Tocachi</a><a href="#esperanza">La Esperanza</a><a href="#metodo">Cómo se hizo</a><a href="#datos">Datos</a></div></nav>
+
+<section class="band alt" id="iglesias">
+  <div class="wrap">
+    <h2>Dos iglesias, dos épocas</h2>
+    <p class="lead">Ambas están en el cantón Pedro Moncayo, al norte de la provincia de Pichincha. Entre una y otra hay más de tres siglos de historia constructiva.</p>
+    <div class="churches" id="churches"></div>
+  </div>
+</section>
+
+<section class="band alt" id="metodo">
+  <div class="wrap">
+    <h2>Cómo se hizo</h2>
+    <p class="lead">Se combinaron varias formas de captura digital. Cada una registra una parte distinta del edificio, y juntas permiten reconstruirlo en tres dimensiones.</p>
+    <div class="tech">
+      <div class="card">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="26" y="30" width="20" height="12" rx="3" fill="currentColor"/><path d="M26 34H10M46 34h16" stroke="currentColor" stroke-width="3"/><ellipse cx="10" cy="30" rx="9" ry="2.5" fill="#d8323c"/><ellipse cx="62" cy="30" rx="9" ry="2.5" fill="#d8323c"/><path d="M36 42l-12 24M36 42l12 24" stroke="#d8323c" stroke-width="2" stroke-dasharray="3 3"/></svg>
+        <h3>Dron</h3><p>Fotos aéreas de cubiertas, fachadas y exteriores, tomadas desde ángulos que no se alcanzan a pie.</p>
+        <small>Fotogrametría aérea: a partir de muchas fotos superpuestas se calcula la geometría tridimensional.</small>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="24" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="36" cy="36" rx="24" ry="8" fill="none" stroke="#d8323c" stroke-width="2.5"/><circle cx="36" cy="36" r="5" fill="currentColor"/></svg>
+        <h3>Fotografía 360°</h3><p>Imágenes completas de los interiores, para ver cada ambiente como si estuvieras parado en él.</p>
+        <small>Registro visual de espacios interiores y base para recorridos virtuales de consulta.</small>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="22" y="8" width="28" height="56" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="31" cy="20" r="3.5" fill="currentColor"/><circle cx="41" cy="20" r="3.5" fill="#d8323c"/><g fill="#d8323c"><circle cx="6" cy="22" r="1.6"/><circle cx="10" cy="34" r="1.6"/><circle cx="5" cy="46" r="1.6"/><circle cx="66" cy="26" r="1.6"/><circle cx="62" cy="40" r="1.6"/><circle cx="67" cy="52" r="1.6"/></g></svg>
+        <h3>LiDAR con iPhone</h3><p>Un sensor láser del teléfono mide distancias y escanea las formas de los espacios interiores.</p>
+        <small>Escaneo LiDAR: captura geométrica directa que complementa la fotografía y la fotogrametría.</small>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="10" width="56" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 52V30l18-12 18 12v22M30 52V40h12v12" fill="none" stroke="#d8323c" stroke-width="2.5"/></svg>
+        <h3>AutoCAD</h3><p>Con la información levantada se dibujan planos y documentos técnicos de cada iglesia.</p>
+        <small>Representación arquitectónica: información gráfica y técnica elaborada a partir del levantamiento.</small>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>El proceso</h3>
+        <ol class="flow">
+          <li>Planificación de las actividades de levantamiento.</li>
+          <li>Captura con dron, fotografía 360° y escaneo LiDAR.</li>
+          <li>Organización y procesamiento de la información.</li>
+          <li>Generación e interpretación de las nubes de puntos.</li>
+          <li>Reconstrucción y representación tridimensional.</li>
+          <li>Documentación arquitectónica en AutoCAD.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Para qué sirve</h3>
+        <p>Este registro queda como base para cuidar las iglesias a futuro:</p>
+        <div class="uses"><span>Documentar el patrimonio</span><span>Diagnosticar su estado</span><span>Identificar rasgos constructivos</span><span>Mantenimiento preventivo</span><span>Planificar intervenciones</span><span>Preservar la información</span></div>
+        
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="datos">
+  <div class="wrap">
+    <h2>Datos para especialistas</h2>
+    <p class="lead">Datos técnicos de la nube de puntos publicada en este visor.</p>
+    <details open>
+      <summary>Ficha técnica de las nubes</summary>
+      <div class="scroll"><table class="stack"><thead><tr><th>Nube</th><th>Puntos</th><th>Formato</th><th>Coordenadas</th></tr></thead><tbody id="dl"></tbody></table></div>
+    </details>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap"><p>Proyecto de levantamiento arquitectónico y documentación digital del patrimonio. Iglesia de Tocachi e Iglesia de La Esperanza, cantón Pedro Moncayo, Pichincha, Ecuador.</p><p>Visor de código abierto hecho con three.js.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/PLYLoader.js"></script>
+<script>
+{
+/* ================= CONFIGURACIÓN =================
+   url:      enlace directo a la nube (.las o .ply) para el visor
+   descarga: enlace al archivo original (Zenodo)
+   mapa:     texto que se busca en Google Maps (se puede cambiar por coordenadas "lat,lon") */
+const IGLESIAS = [
+  {id:'esperanza', nombre:'Iglesia de La Esperanza', era:'1923', eraNota:'año de construcción', parroquia:'Parroquia La Esperanza',
+   texto:'Construida a inicios del siglo XX, es el templo de la parroquia La Esperanza.',
+   mapa:'Iglesia de La Esperanza, Pedro Moncayo, Pichincha, Ecuador', foto:'img/esperanza-foto.jpg',
+   fotoAlt:'Vista aérea de la iglesia de La Esperanza, con sus dos torres, la plaza y el pueblo alrededor'},
+  {id:'tocachi', nombre:'Iglesia de Tocachi', era:'Siglo XVI', eraNota:'origen de su construcción', parroquia:'Parroquia Tocachi',
+   texto:'La más antigua de las dos. Su construcción se remonta al siglo XVI, en los primeros tiempos de la colonia. Se registró en 3D por fuera y por dentro.',
+   mapa:'Iglesia de Tocachi, Pedro Moncayo, Pichincha, Ecuador', foto:'img/tocachi-foto.jpg',
+   fotoAlt:'Vista aérea de la fachada blanca y ocre de la iglesia de Tocachi, con palmeras en la plaza y montañas al fondo'}
+];
+// Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
+const NUBES = [
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'',
+   puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
+   files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
+   mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
+         m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'',
+   puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
+   files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
+   mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
+         m:{nv:701613, nt:1299997, idx:6314520, files:['data/tocachi-ext-malla-m-0.png'], bytes:[21914484]}}},
+  {id:'tocachi-int', iglesia:'tocachi', parte:'Interior', nombre:'Tocachi · interior', url:'q16', descarga:'', techo:0.62,
+   puntos:'3.394.766', formato:'E57 original · versión web reducida', crs:'Coordenadas locales (sin georreferenciar)',
+   files:['data/tocachi-int-p0-0.png', 'data/tocachi-int-p1-0.png'], bytes:[15276447, 15276447], min:[-1.959, -22.121, -1.253], ext:[14.594, 43.551, 10.087],
+   mesh:{hd:{nv:1517969, nt:2999995, idx:13661724, files:['data/tocachi-int-malla-hd-0.png', 'data/tocachi-int-malla-hd-1.png', 'data/tocachi-int-malla-hd-2.png'], bytes:[24000000, 24000000, 1661664]},
+         m:{nv:660569, nt:1299995, idx:5945124, files:['data/tocachi-int-malla-m-0.png'], bytes:[21545064]}}},
+  {id:'demo', nombre:'Capilla de muestra', detalle:'Ejemplo para probar el visor', url:'demo'}
+];
+const MAX_PTS = 4000000;
+
+const $ = s => document.querySelector(s);
+const hero = $('#hero'), cv = $('#cv'), msg = $('#msg');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gmaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+function show(t, s, opt){ opt = opt || {}; msg.innerHTML = '<div>'+(opt.spin?'<div class="spin"></div>':'')+'<b>'+esc(t)+'</b>'+esc(s)+(opt.demo?'<br><button class="go" type="button" data-demo>Ver la capilla de muestra</button>':'')+'</div>'; msg.hidden = false; }
+const hide = () => { msg.hidden = true; };
+msg.addEventListener('click', e => { if (e.target.closest('[data-demo]')) load(NUBES.find(n => n.id === 'demo')); });
+
+/* ---------- tarjetas de las iglesias ---------- */
+// Cada ficha lleva una imagen de la iglesia; sin foto todavía, un dibujo sencillo con el aviso.
+const sinFoto = '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="#151922"/>'
+  + '<g fill="none" stroke="#3b4658" stroke-width="2"><path d="M70 170h180M95 170V98l25-22 25 22v72M175 170v-58h55v58M120 76V52M112 60h16M145 112h30"/><path d="M110 170v-30h20v30"/></g>'
+  + '</svg>';
+$('#churches').innerHTML = IGLESIAS.map(n =>
+  '<article class="church" id="'+esc(n.id)+'"><figure class="map">' + (n.foto
+    ? '<img loading="lazy" decoding="async" src="'+esc(n.foto)+'" alt="'+esc(n.fotoAlt)+'">'+(n.fotoNota ? '<figcaption>'+esc(n.fotoNota)+'</figcaption>' : '')
+    : sinFoto) + '</figure>'
+  + '<div class="cbody"><div class="era"><b>'+esc(n.era)+'</b><span>'+esc(n.eraNota)+'</span></div><h3>'+esc(n.nombre)+'</h3>'
+  + '<p class="note" style="margin:0">'+esc(n.parroquia)+' · Cantón Pedro Moncayo · Pichincha</p><p style="margin:4px 0 0">'+esc(n.texto)+'</p>'
+  + '<div class="row">' + NUBES.filter(c => c.iglesia === n.id && (c.url || c.muestra)).map((c, i) => '<button class="pill'+(i ? '' : ' dark')+'" type="button" data-see="'+esc(c.id)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>'+esc(c.parte)+' en 3D</button>').join('')
+  + '<a class="pill" href="'+esc(gmaps(n.mapa))+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Abrir en Google Maps</a></div></div></article>').join('');
+$('#churches').addEventListener('click', e => { const b = e.target.closest('[data-see]'); if (!b) return; hero.scrollIntoView({behavior: RM ? 'auto' : 'smooth'}); explore(true); load(NUBES.find(n => n.id === b.dataset.see)); });
+
+$('#dl').innerHTML = NUBES.filter(n => n.url && n.url !== 'demo').map(n => '<tr><td>'+esc(n.nombre)+'</td><td class="n">'+esc(n.puntos)+'</td><td>'+esc(n.formato)+'</td><td>'+esc(n.crs)+'</td></tr>').join('');
+
+/* ---------- visor 3D ---------- */
+if (!window.THREE || !THREE.OrbitControls) { show('No se pudo cargar el visor', 'Revisa tu conexión a internet y recarga la página.'); throw new Error('three'); }
+
+const MOB = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+// Rendimiento: el visor no debe acaparar la tarjeta gráfica del equipo (el resto de programas se ponía lento)
+const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: false, alpha: true, powerPreference: 'default'});
+renderer.localClippingEnabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 1.75)); renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 100000);
+const controls = new THREE.OrbitControls(camera, cv);
+Object.assign(controls, {zoomSpeed: 1.6, enableDamping: true, dampingFactor: 0.07, screenSpacePanning: true, autoRotate: !RM, autoRotateSpeed: 0.55});
+const group = new THREE.Group(); scene.add(group);
+// luz suave para el modo sólido (los puntos no la usan)
+const hemi = new THREE.HemisphereLight(0xffffff, 0x9aa0aa, 0.78); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 0.42); sun.position.set(0.6, 1, 0.45); scene.add(sun);
+const meshMat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
+let meshObj = null, meshFor = null, viewMode = 'pts';
+
+const dot = document.createElement('canvas'); dot.width = dot.height = 64;
+{ const x = dot.getContext('2d'), g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'#fff'); g.addColorStop(.7,'#fff'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(32,32,32,0,7); x.fill(); }
+// Tamaño en metros (atenuado por distancia): de lejos los puntos son finos, de cerca crecen y cierran la superficie
+const mat = new THREE.PointsMaterial({size: 0.05, sizeAttenuation: true, vertexColors: true, map: new THREE.CanvasTexture(dot), alphaTest: 0.4});
+/* De muy cerca cada punto llegaba a ocupar cientos de píxeles y millones de ellos encima unos de otros congelaban la tarjeta gráfica.
+   Se pone un tope al tamaño en pantalla: de cerca los puntos se ven separados, pero el visor sigue respondiendo. */
+const ptMax = {value: 40};
+mat.onBeforeCompile = sh => { sh.uniforms.ptMax = ptMax;
+  sh.vertexShader = 'uniform float ptMax;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', 'gl_PointSize = min(gl_PointSize, ptMax);\n#include <worldpos_vertex>'); };
+let target = 0.05, spacing = 0.05, userK = 1, intro = 1, points = null, grid = null, cur = null, mode = 'rgb', radius = 10, showGrid = true;
+const center = new THREE.Vector3();
+
+function resize(){ const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (pairOn()) pairCam(); frame(); }
+// en la portada la iglesia se corre a la derecha (escritorio) o hacia arriba (celular) para dejar espacio al texto
+// franja libre de la portada entre el título y las tarjetas (en píxeles, dentro del visor)
+function coverBand(){ const hr = hero.getBoundingClientRect(), hd = document.querySelector('.title .head').getBoundingClientRect(), pk = $('#picks').getBoundingClientRect();
+  let top = hd.bottom - hr.top + 6, bottom = pk.top - hr.top - 6; if (!(bottom - top > 80)){ top = hr.height * 0.25; bottom = hr.height * 0.7; } return {top, bottom}; }
+function frame(){ const w = hero.clientWidth, h = hero.clientHeight;
+  if (hero.classList.contains('exploring')) camera.clearViewOffset();
+  else { const b = coverBand(); camera.setViewOffset(w, h, 0, -((b.top + b.bottom) / 2 - h / 2), w, h); }
+  camera.updateProjectionMatrix(); dirty = true; }
+const ro = new ResizeObserver(resize); ro.observe(hero);
+
+const needle = $('#needle'); let lastAz = 99;
+/* Rendimiento: solo se dibuja cuando el visor está en pantalla y algo cambió.
+   Los puntos vienen mezclados al azar, así que cualquier tramo inicial es una muestra pareja de toda la nube. */
+let onScreen = true, dirty = true;
+let pair = null; const pairOn = () => pair && pair.visible; // portada con las dos iglesias
+let cutOn = false, cutActive = false, cutting = false, cDrag = null, cHover = -1; // estado del corte
+let tool = 'dist', measuring = false, pend = [], pendObjs = [], labels = []; // estado de medición (antes del bucle de dibujo)
+hero.addEventListener('selectstart', e => { if (!e.target.closest('input')) e.preventDefault(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const io = new IntersectionObserver(es => { onScreen = es[0].isIntersecting; dirty = true; }); io.observe(hero);
+function lod(){ if (!points) return; const n = points.geometry.attributes.position.count, ex = hero.classList.contains('exploring');
+  const cap = MOB ? 2.5e6 : 6e6, shown = Math.min(n, cap);
+  points.geometry.setDrawRange(0, shown);
+  // con menos puntos visibles, cada uno crece lo justo para que no queden huecos
+  target = spacing * Math.sqrt(n / shown) * 1.35 * userK; if (intro >= 1) mat.size = target; dirty = true; }
+let lastT = 0, touching = false, touchT = 0;
+controls.addEventListener('start', () => { touching = true; clearTimeout(touchT); });
+controls.addEventListener('end', () => { clearTimeout(touchT); touchT = setTimeout(() => { touching = false; }, 500); });
+(function loop(t){
+  requestAnimationFrame(loop);
+  if (!onScreen || document.hidden) return;
+  if (t - lastT < 1000 / (touching ? 45 : 30) - 2) return; lastT = t;
+  if (intro < 1){ intro = Math.min(1, intro + 0.018); mat.size = target * (1 - (1 - intro) ** 3); dirty = true; }
+  if (pairOn()){ pair.children.forEach((o, i) => o.rotation.y += RM ? 0.0015 : 0.007); dirty = true; }
+  else if (controls.update() || controls.autoRotate) dirty = true;
+  if (!dirty) return; dirty = false;
+  sizeHandles(); renderer.render(scene, camera); placeLabels();
+  const az = controls.getAzimuthalAngle(); if (Math.abs(az - lastAz) > 0.002){ lastAz = az; needle.setAttribute('transform', 'rotate(' + (az * 57.2958).toFixed(1) + ' 30 30)'); }
+})();
+controls.enabled = false;
+/* Ventanita de ayuda al entrar al 3D, con instrucciones según el dispositivo */
+const ICO = {
+  rot: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b73" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+  zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b73" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>',
+  pan: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b73" stroke-width="2"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>',
+  meas: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b73" stroke-width="2"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff6b73" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>'
+};
+const PASOS = MOB
+  ? [[ICO.rot, '<b>Un dedo</b>: arrastra para girar la iglesia.'], [ICO.zoom, '<b>Dos dedos</b>: pellizca para acercar o alejar.'], [ICO.pan, '<b>Dos dedos juntos</b>: arrastra para desplazarte.'], [ICO.zoom, '<b>Doble toque</b> sobre la iglesia: te acerca a ese punto y gira alrededor de él.'], [ICO.pan, '<b>Cortar</b>: arrastra las esferas rojas para recortar la iglesia y ver por dentro.'], [ICO.meas, '<b>Medir</b>: toca el botón y luego los puntos para medir distancias, ángulos o radios.'], [ICO.back, '<b>Volver</b> te saca del 3D para seguir leyendo. El botón <b>?</b> abre esta ayuda.']]
+  : [[ICO.rot, '<b>Clic izquierdo</b> y arrastra para girar.'], [ICO.zoom, '<b>Rueda del ratón</b>: acerca o aleja justo hacia donde apunta el mouse.'], [ICO.pan, '<b>Clic derecho</b> y arrastra para desplazarte.'], [ICO.zoom, '<b>Doble clic</b> sobre la iglesia: te acerca a ese punto y gira alrededor de él.'], [ICO.pan, '<b>Cortar</b>: arrastra las esferas rojas para recortar la iglesia y ver por dentro.'], [ICO.meas, '<b>Medir</b>: activa el botón y haz clic en los puntos para medir distancias, ángulos o radios.'], [ICO.back, '<b>Volver a la portada</b> o la tecla Esc te sacan del 3D. El botón <b>?</b> abre esta ayuda.']];
+$('#howtoL').innerHTML = PASOS.map(p => '<li>' + p[0] + '<span>' + p[1] + '</span></li>').join('');
+let helpSeen = false; try { helpSeen = localStorage.getItem('ayuda3d') === 'no'; } catch (e) {}
+function help(open){
+  $('#howto').hidden = !open; controls.enabled = !open && hero.classList.contains('exploring');
+  if (open) $('#howtoOk').focus();
+  else { if ($('#howtoNo').checked){ helpSeen = true; try { localStorage.setItem('ayuda3d', 'no'); } catch (e) {} } try { cv.focus({preventScroll: true}); } catch (e) {} }
+}
+$('#howtoOk').addEventListener('click', () => help(false));
+$('#bHelp').addEventListener('click', () => help(true));
+function explore(on){
+  hero.classList.toggle('exploring', on); controls.enabled = on; frame(); lod(); showPair(!on); if (points && (on || !pair)) view('reset');
+  if (!on){ measureMode(false); clearMeasures(); resetCut(); $('#howto').hidden = true; hero.classList.remove('open'); $('#bPanel').setAttribute('aria-expanded', false); controls.autoRotate = !RM; press($('#bSpin'), !RM); hide(); }
+  else if (!helpSeen) help(true);
+  else try { cv.focus({preventScroll: true}); } catch (e) {}
+}
+
+const RAMP = [[0.04,0.31,0.54],[0.12,0.62,0.62],[0.95,0.83,0.30],[0.76,0.07,0.12]];
+function ramp(t){ t = Math.max(0, Math.min(1, t)) * 3; const i = Math.min(Math.floor(t), 2), f = t - i, a = RAMP[i], b = RAMP[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f]; }
+const fm = v => (Math.abs(v) >= 100 ? Math.round(v) : +v.toFixed(1)).toLocaleString('es') + ' m';
+
+function applyColor(){
+  if (!points) return;
+  const g = points.geometry, n = g.attributes.position.count;
+  $('#legend').hidden = mode !== 'alt';
+  if (mode === 'rgb' && g.userData.rgb) { g.setAttribute('color', g.userData.rgb); dirty = true; return; }
+  const pos = g.attributes.position.array, c = new Float32Array(n * 3);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(group.quaternion.clone().invert());
+  const hs = new Float32Array(n);
+  for (let i = 0; i < n; i++) hs[i] = pos[i*3]*up.x + pos[i*3+1]*up.y + pos[i*3+2]*up.z;
+  // rango por percentiles: unos pocos puntos sueltos no deben aplanar la escala de colores
+  const st = Math.max(1, Math.floor(n / 40000)), sm = []; for (let i = 0; i < n; i += st) sm.push(hs[i]); sm.sort((a, b) => a - b);
+  const lo = sm[Math.floor(sm.length * 0.005)], hi = sm[Math.floor(sm.length * 0.995)];
+  const span = (hi - lo) || 1;
+  for (let i = 0; i < n; i++){ const t = (hs[i] - lo) / span; let col; if (mode === 'alt') col = ramp(t); else { const s = 0.6 + 0.4 * t; col = [0.9*s, 0.92*s, 0.96*s]; } c[i*3] = col[0]; c[i*3+1] = col[1]; c[i*3+2] = col[2]; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); dirty = true;
+  $('#hi').textContent = fm(hi - lo);
+}
+
+function placeGrid(){
+  if (grid){ scene.remove(grid); grid.geometry.dispose(); grid = null; }
+  if (!points || !showGrid) return;
+  group.updateMatrixWorld(true);
+  const bb = points.geometry.userData.rbox.clone().applyMatrix4(points.matrixWorld), s = new THREE.Vector3(); bb.getSize(s);
+  const span = Math.max(s.x, s.z) * 1.5, step = Math.pow(10, Math.floor(Math.log10(span / 4)));
+  const div = Math.max(4, Math.min(80, Math.round(span / step)));
+  grid = new THREE.GridHelper(div * step, div, 0x3b4658, 0x222a36);
+  grid.material.transparent = true; grid.material.opacity = 0.55;
+  grid.position.y = bb.min.y - s.y * 0.005; scene.add(grid); dirty = true;
+}
+
+function setCloud(pos, rgb, name){
+  if (points){ group.remove(points); points.geometry.dispose(); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  if (rgb) g.userData.rgb = new THREE.BufferAttribute(rgb, 3, rgb instanceof Uint8Array);
+  // encuadre con la caja del 99 % de los puntos: no se borra ningún punto, solo se ignoran los sueltos al centrar la vista
+  const rb = rbox(pos), c = new THREE.Vector3(); rb.getCenter(c);
+  g.translate(-c.x, -c.y, -c.z); rb.translate(c.clone().negate()); g.userData.rbox = rb; g.userData.shift = c.clone();
+  if (meshObj){ group.remove(meshObj); meshObj.geometry.dispose(); meshObj = null; meshFor = null; } viewMode = 'pts'; segView(); clearMeasures(); g.computeBoundingBox(); g.computeBoundingSphere();
+  points = new THREE.Points(g, mat); group.rotation.set(0, 0, 0); group.add(points);
+  const rs = new THREE.Vector3(); rb.getSize(rs); radius = rs.length() / 2 || 1; center.set(0, 0, 0);
+  // separación media entre puntos, estimada con el área en planta (los puntos cubren suelo, techos y fachadas)
+  spacing = Math.max(0.002, Math.sqrt(Math.max(rs.x * rs.z, rs.x * rs.y, rs.y * rs.z) / g.attributes.position.count));
+  document.querySelector('[data-m=rgb]').disabled = !rgb;
+  setMode(!rgb && mode === 'rgb' ? 'alt' : mode);
+  camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; camera.updateProjectionMatrix();
+  // nunca pegarse al centro de giro (ahí la cámara se queda sin poder girar ni desplazarse)
+  controls.minDistance = Math.max(0.25, spacing * 6); controls.maxDistance = radius * 8;
+  // copia liviana de la nube solo para ubicar el punto bajo el mouse (rápido aunque la nube tenga millones de puntos)
+  { const np = Math.min(g.attributes.position.count, 250000), pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(g.attributes.position.array.subarray(0, np * 3), 3));
+    pickPts = new THREE.Points(pg); pickPts.userData.th = spacing * Math.sqrt(g.attributes.position.count / np) * 1.2; }
+  placeGrid(); hud(g, name); resetCut(); view('reset'); lod(); hide();
+  intro = RM ? 1 : 0;
+}
+
+function rbox(a){
+  const n = a.length / 3, st = Math.max(1, Math.floor(n / 40000)), ax = [[], [], []];
+  for (let i = 0; i < n; i += st){ ax[0].push(a[i*3]); ax[1].push(a[i*3+1]); ax[2].push(a[i*3+2]); }
+  const q = (v, f) => v[Math.min(v.length - 1, Math.floor(v.length * f))];
+  ax.forEach(v => v.sort((x, y) => x - y));
+  return new THREE.Box3(new THREE.Vector3(q(ax[0], .005), q(ax[1], .005), q(ax[2], .005)), new THREE.Vector3(q(ax[0], .995), q(ax[1], .995), q(ax[2], .995)));
+}
+function hud(g, name){
+  const s = new THREE.Vector3(); g.userData.rbox.getSize(s); const n = g.attributes.position.count;
+  const np = n >= 1e6 ? (n/1e6).toLocaleString('es', {maximumFractionDigits: 1}) + ' M' : n.toLocaleString('es');
+  $('#hudName').textContent = name;
+  $('#hudPts').innerHTML = '<b>' + esc(np) + '</b> puntos';
+  $('#hudSize').textContent = fm(s.x) + ' × ' + fm(s.z) + ' × ' + fm(s.y);
+}
+
+function view(kind){ dirty = true;
+  const cover = !hero.classList.contains('exploring');
+  const d = radius * (innerWidth < 760 ? (cover ? 2.3 : 2.7) : (cover ? 1.45 : 1.9));
+  const dirs = {n: [0, 0.18, -1], s: [0, 0.18, 1], e: [1, 0.18, 0], w: [-1, 0.18, 0]};
+  if (kind === 'top') camera.position.set(0.0001, d * 1.1, 0);
+  else if (dirs[kind]) camera.position.set(...dirs[kind]).multiplyScalar(d * 0.95);
+  else camera.position.set(d * 0.66, d * 0.4, d * 0.66);
+  controls.target.copy(center); camera.lookAt(center); controls.update();
+}
+function setMode(m){ mode = m; document.querySelectorAll('#colorSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); applyColor(); meshColor(); }
+
+/* ---------- modo sólido: malla generada a partir de la nube ---------- */
+function segView(){ document.querySelectorAll('#viewSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === viewMode));
+  // el sólido se ve solo en Neutro o Altura (sin color real)
+  const real = document.querySelector('[data-m=rgb]'); real.disabled = viewMode === 'mesh' || !(points && points.geometry.userData.rgb);
+  if (viewMode === 'mesh' && mode === 'rgb') setMode('uni'); }
+function meshColor(){
+  if (!meshObj) return;
+  const g = meshObj.geometry, alt = mode === 'alt';
+  if (alt){
+    const pos = g.attributes.position.array, n = pos.length / 3, c = new Float32Array(n * 3), hs = new Float32Array(n);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(group.quaternion.clone().invert());
+    for (let i = 0; i < n; i++) hs[i] = pos[i*3]*up.x + pos[i*3+1]*up.y + pos[i*3+2]*up.z;
+    const st = Math.max(1, Math.floor(n / 40000)), sm = []; for (let i = 0; i < n; i += st) sm.push(hs[i]); sm.sort((a, b) => a - b);
+    const lo = sm[Math.floor(sm.length * 0.005)], hi = sm[Math.floor(sm.length * 0.995)], span = (hi - lo) || 1;
+    for (let i = 0; i < n; i++){ const col = ramp((hs[i] - lo) / span); c[i*3] = col[0]; c[i*3+1] = col[1]; c[i*3+2] = col[2]; }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); $('#hi').textContent = fm(hi - lo);
+  }
+  if (meshMat.vertexColors !== alt){ meshMat.vertexColors = alt; meshMat.needsUpdate = true; }
+  meshMat.color.set(alt ? 0xffffff : 0xcbc5b9);
+  // luz que marca el relieve, como una maqueta
+  hemi.intensity = alt ? 0.6 : 0.42; sun.intensity = alt ? 0.6 : 0.8; if (viewMode === 'mesh') $('#legend').hidden = !alt; dirty = true; }
+// computadora: malla de alta calidad; celular: versión más liviana de la misma malla
+const pickMesh = n => MOB ? n.mesh.m : n.mesh.hd;
+async function loadMesh(n){
+  const M = pickMesh(n), parts = await Promise.all(M.files.map((f, i) => fetch(f).then(r => { if (!r.ok) throw new Error('El servidor respondió ' + r.status + '.'); return r.blob(); }).then(b => unpng(b, M.bytes[i]))));
+  const all = new Uint8Array(parts.reduce((s, b) => s + b.byteLength, 0)); let o = 0; for (const b of parts){ all.set(new Uint8Array(b), o); o += b.byteLength; }
+  const nv = M.nv, nt = M.nt, q = new Uint16Array(all.buffer, 0, nv * 3), col = all.slice(nv * 6, nv * 9), idx = new Uint32Array(all.buffer, M.idx, nt * 3);
+  const [ex, ey, ez] = n.ext, sh = points.geometry.userData.shift, pos = new Float32Array(nv * 3);
+  for (let k = 0; k < nv; k++){ const x = q[k*3] / 65535 * ex, y = q[k*3+1] / 65535 * ey, z = q[k*3+2] / 65535 * ez;
+    pos[k*3] = x - sh.x; pos[k*3+1] = z - sh.y; pos[k*3+2] = -y - sh.z; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+  g.setIndex(new THREE.BufferAttribute(idx.slice(), 1)); g.computeVertexNormals();
+  meshObj = new THREE.Mesh(g, meshMat); meshObj.visible = false; group.add(meshObj); meshFor = n.id;
+}
+/* ---------- medición: distancia, ángulo y radio ---------- */
+const mGroup = new THREE.Group(); mGroup.renderOrder = 10; scene.add(mGroup);
+const mk = document.createElement('canvas'); mk.width = mk.height = 64;
+{ const x = mk.getContext('2d'); x.fillStyle = '#10131a'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.fillStyle = '#ff5a65'; x.beginPath(); x.arc(32, 32, 20, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 8, 0, 7); x.fill(); }
+const mkMat = new THREE.PointsMaterial({size: 16, sizeAttenuation: false, map: new THREE.CanvasTexture(mk), transparent: true, depthTest: false, alphaTest: 0.1});
+const lnMat = new THREE.LineBasicMaterial({color: 0xff5a65, depthTest: false, transparent: true});
+const lnMat2 = new THREE.LineDashedMaterial({color: 0xffffff, dashSize: 0.25, gapSize: 0.18, depthTest: false, transparent: true, opacity: 0.8});
+const TOOL = {dist: {n: 2, hint: 'Toca 2 puntos para medir la distancia.'}, ang: {n: 3, hint: 'Toca 3 puntos: el segundo es el vértice del ángulo.'}, rad: {n: 3, hint: 'Toca 3 puntos sobre un arco o una curva.'}};
+const nf = (v, d = 2) => v.toLocaleString('es', {minimumFractionDigits: d, maximumFractionDigits: d});
+function marker(p){ const g = new THREE.BufferGeometry().setFromPoints([p]); const o = new THREE.Points(g, mkMat); o.renderOrder = 12; mGroup.add(o); return o; }
+function line(pts, mat){ const g = new THREE.BufferGeometry().setFromPoints(pts); const o = new THREE.Line(g, mat || lnMat); o.renderOrder = 11; if (mat === lnMat2) o.computeLineDistances(); mGroup.add(o); return o; }
+function label(p, html){ const el = document.createElement('div'); el.className = 'mlabel'; el.innerHTML = html; $('#mlabels').appendChild(el); labels.push({el, p: p.clone()}); }
+const _v = new THREE.Vector3();
+function placeLabels(){ if (!labels.length) return; const w = cv.clientWidth, h = cv.clientHeight;
+  for (const L of labels){ _v.copy(L.p).project(camera); const vis = _v.z < 1 && Math.abs(_v.x) < 1.2 && Math.abs(_v.y) < 1.2;
+    L.el.style.display = vis ? '' : 'none'; if (vis){ L.el.style.left = ((_v.x + 1) / 2 * w) + 'px'; L.el.style.top = ((1 - _v.y) / 2 * h) + 'px'; } } }
+function clearMeasures(){ while (mGroup.children.length){ const o = mGroup.children.pop(); o.geometry.dispose(); } labels = []; $('#mlabels').innerHTML = ''; pend = []; pendObjs = []; dirty = true; }
+function setTool(t){ tool = t; pend = []; pendObjs.forEach(o => { mGroup.remove(o); o.geometry.dispose(); }); pendObjs = [];
+  document.querySelectorAll('.mtools [data-t]').forEach(b => b.dataset.t !== 'clear' && b.setAttribute('aria-pressed', b.dataset.t === t)); $('#mhint').textContent = TOOL[t].hint; dirty = true; }
+function measureMode(on){ if (on) cutMode(false); measuring = on; hero.classList.toggle('measuring', on); $('#mbar').hidden = !on; $('#bMeasure').setAttribute('aria-pressed', on);
+  if (on){ controls.autoRotate = false; press($('#bSpin'), false); setTool(tool); } }
+function finish(){
+  const [a, b, c] = pend; pendObjs = [];
+  if (tool === 'dist'){ line([a, b]); const up = new THREE.Vector3(0, 1, 0), dz = Math.abs(b.clone().sub(a).dot(up));
+    label(a.clone().add(b).multiplyScalar(0.5), nf(a.distanceTo(b)) + ' m<small>desnivel ' + nf(dz) + ' m</small>'); }
+  if (tool === 'ang'){ line([a, b, c]); const v1 = a.clone().sub(b), v2 = c.clone().sub(b), ang = THREE.MathUtils.radToDeg(v1.angleTo(v2));
+    label(b, nf(ang, 1) + '°'); }
+  if (tool === 'rad'){ const u = a.clone().sub(c), v = b.clone().sub(c), n = u.clone().cross(v), n2 = n.lengthSq();
+    if (n2 < 1e-10){ $('#mhint').textContent = 'Los 3 puntos están en línea recta: elige puntos sobre una curva.'; mGroup.remove(...mGroup.children.slice(-3)); pend = []; dirty = true; return; }
+    const cen = c.clone().add(v.clone().multiplyScalar(u.lengthSq()).sub(u.clone().multiplyScalar(v.lengthSq())).cross(n).multiplyScalar(1 / (2 * n2)));
+    const r = cen.distanceTo(a), ax = a.clone().sub(cen).normalize(), ay = n.clone().normalize().cross(ax), pts = [];
+    for (let k = 0; k <= 96; k++){ const t = k / 96 * Math.PI * 2; pts.push(cen.clone().addScaledVector(ax, Math.cos(t) * r).addScaledVector(ay, Math.sin(t) * r)); }
+    line(pts); line([cen, a], lnMat2); marker(cen); label(cen, 'r ' + nf(r) + ' m<small>Ø ' + nf(r * 2) + ' m</small>'); }
+  pend = []; $('#mhint').textContent = TOOL[tool].hint; dirty = true;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e){
+  const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
+  const target = viewMode === 'mesh' && meshObj ? meshObj : points; if (!target) return;
+  hero.style.cursor = 'progress';
+  setTimeout(() => { const hit = firstHit(ray.intersectObject(target, false)); hero.style.cursor = '';
+    if (!hit){ $('#mhint').textContent = 'No hay superficie ahí. Toca sobre la iglesia.'; return; }
+    pend.push(hit.point.clone()); pendObjs.push(marker(hit.point));
+    if (pend.length > 1 && tool !== 'rad') pendObjs.push(line(pend.slice(-2)));
+    const falta = TOOL[tool].n - pend.length;
+    if (falta <= 0) finish(); else $('#mhint').textContent = 'Falta' + (falta > 1 ? 'n ' + falta + ' puntos.' : ' 1 punto.');
+    dirty = true; }, 10);
+}
+let downAt = null;
+cv.addEventListener('pointerdown', e => { downAt = {x: e.clientX, y: e.clientY, t: performance.now()}; });
+/* Navegación de cerca:
+   - la cámara se detiene a una distancia mínima del centro de giro (así nunca queda trabada) y avisa cómo seguir
+   - doble clic o doble toque sobre la iglesia la convierte en el nuevo centro de giro y te acerca ahí */
+let hintT = 0, pickPts = null, zAnchor = null;
+/* Zoom hacia el mouse: la rueda acerca o aleja hacia el punto de la iglesia que está bajo el cursor,
+   y el centro de giro se mueve con la cámara, así que nunca se queda trabado. */
+function anchorAt(x, y){
+  const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (pickPts){ ray.params.Points.threshold = Math.max(pickPts.userData.th, 0.02);
+    pickPts.matrixWorld.copy(points.matrixWorld); const h = firstHit(ray.intersectObject(pickPts, false)); if (h) return h.point; }
+  // sin superficie bajo el cursor: un punto sobre el rayo a la profundidad del centro de giro
+  const d = camera.position.distanceTo(controls.target); return ray.ray.at(d, new THREE.Vector3());
+}
+hero.addEventListener('wheel', e => {
+  if (!hero.classList.contains('exploring') || e.target !== cv || !points) return;
+  e.preventDefault(); e.stopPropagation();
+  const now = performance.now();
+  if (!zAnchor || now - zAnchor.t > 300 || Math.hypot(e.clientX - zAnchor.x, e.clientY - zAnchor.y) > 4)
+    zAnchor = {p: anchorAt(e.clientX, e.clientY).clone(), x: e.clientX, y: e.clientY};
+  zAnchor.t = now;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  let s = Math.exp(Math.max(-250, Math.min(250, dy)) * 0.0018), A = zAnchor.p;
+  const dA = camera.position.distanceTo(A), dmin = Math.max(0.08, spacing * 2);
+  if (s < 1 && dA * s < dmin) s = Math.min(1, dmin / dA);
+  if (s > 1 && camera.position.distanceTo(controls.target) * s > controls.maxDistance) s = Math.max(1, controls.maxDistance / camera.position.distanceTo(controls.target));
+  if (s === 1) return;
+  fly = null;
+  camera.position.sub(A).multiplyScalar(s).add(A);
+  controls.target.sub(A).multiplyScalar(s).add(A);
+  // el centro de giro nunca queda pegado a la cámara: así girar y desplazarse siguen funcionando de cerca
+  const dir = controls.target.clone().sub(camera.position), dl = dir.length();
+  if (dl < controls.minDistance) controls.target.copy(camera.position).add(dir.setLength(controls.minDistance));
+  if (controls.autoRotate){ controls.autoRotate = false; press($('#bSpin'), false); }
+  touching = true; clearTimeout(touchT); touchT = setTimeout(() => { touching = false; }, 500);
+  dirty = true;
+}, {passive: false, capture: true});
+cv.addEventListener('touchmove', e => {
+  if (e.touches.length < 2 || !hero.classList.contains('exploring')) return;
+  if (camera.position.distanceTo(controls.target) > controls.minDistance * 1.3) return;
+  const now = performance.now(); if (now - hintT < 6000) return; hintT = now;
+  toast('Para acercarte más, toca dos veces sobre el punto que quieres ver');
+}, {passive: true});
+/* ---------- Corte con caja (como la caja de límites de ReCap) ----------
+   Seis planos recortan los puntos y el sólido; se arrastran con las esferas rojas en el centro de cada cara. */
+const cb = new THREE.Box3(), cbFull = new THREE.Box3(), cbTest = new THREE.Box3();
+const cPlanes = [0, 1, 2, 3, 4, 5].map(() => new THREE.Plane());
+const cBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false}));
+cBox.renderOrder = 20; cBox.visible = false; scene.add(cBox);
+const AX = ['x', 'y', 'z'];
+const handles = [0, 1, 2, 3, 4, 5].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({color: 0xd8323c, depthTest: false, transparent: true, opacity: 0.95}));
+  m.renderOrder = 21; m.visible = false; m.userData = {ax: AX[i >> 1], max: i & 1}; scene.add(m); return m; });
+function firstHit(hits){ return hits.find(h => !cutActive || cbTest.containsPoint(h.point)); }
+function applyCut(){
+  const on = cutOn && !cb.equals(cbFull);
+  for (let i = 0; i < 3; i++){ const a = AX[i];
+    cPlanes[i * 2].normal.set(0, 0, 0).setComponent(i, 1); cPlanes[i * 2].constant = -cb.min[a];
+    cPlanes[i * 2 + 1].normal.set(0, 0, 0).setComponent(i, -1); cPlanes[i * 2 + 1].constant = cb.max[a]; }
+  const want = on ? cPlanes : [];
+  const was = (mat.clippingPlanes || []).length; mat.clippingPlanes = meshMat.clippingPlanes = want;
+  if (was !== want.length) mat.needsUpdate = meshMat.needsUpdate = true; cutActive = on;
+  cbTest.copy(cb).expandByScalar(Math.max(0.02, spacing));
+  const sz = cb.getSize(new THREE.Vector3()), c = cb.getCenter(new THREE.Vector3());
+  cBox.position.copy(c); cBox.scale.copy(sz).max(new THREE.Vector3(1e-3, 1e-3, 1e-3));
+  handles.forEach(h => { h.position.copy(c); h.position[h.userData.ax] = h.userData.max ? cb.max[h.userData.ax] : cb.min[h.userData.ax]; });
+  $('#bCut').classList.toggle('on', on); dirty = true; }
+function resetCut(){ if (!points) return; points.geometry.computeBoundingBox(); points.updateMatrixWorld(true);
+  cbFull.copy(points.geometry.boundingBox).applyMatrix4(points.matrixWorld); cbFull.expandByScalar(0.05); cb.copy(cbFull); applyCut(); }
+// interiores: se quita el techo al abrir para ver por dentro (se ajusta o se quita con Cortar)
+function roofCut(f){ if (!points) return; const bb = points.geometry.boundingBox.clone().applyMatrix4(points.matrixWorld);
+  cutOn = true; cb.copy(cbFull); cb.max.y = bb.min.y + f * (bb.max.y - bb.min.y); applyCut();
+  toast('Se quitó el techo para ver por dentro. Con Cortar puedes ajustarlo'); }
+function cutMode(on){ if (on && measuring) measureMode(false); cutting = on; if (on) cutOn = true;
+  $('#cbar').hidden = !on; $('#bCut').setAttribute('aria-pressed', on); cBox.visible = on; handles.forEach(h => h.visible = on);
+  if (on){ controls.autoRotate = false; press($('#bSpin'), false); } applyCut(); }
+const _h = new THREE.Vector3();
+function sizeHandles(){ if (!cutting) return; const k = MOB ? 0.02 : 0.014, f = Math.tan(camera.fov * Math.PI / 360) * 2;
+  handles.forEach((h, i) => { const s = camera.position.distanceTo(h.position) * f * k; h.scale.setScalar(s); h.material.color.setHex(i === (cDrag ? cDrag.i : cHover) ? 0xffffff : 0xd8323c); }); }
+function rayFrom(e){ const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); }
+function handleAt(e){ rayFrom(e); sizeHandles(); const hit = ray.intersectObjects(handles, false)[0]; return hit ? handles.indexOf(hit.object) : -1; }
+// parámetro t del punto del eje (p0 + d·t) más cercano al rayo del mouse
+function axisT(p0, d){ const o = ray.ray.origin, u = ray.ray.direction, w = p0.clone().sub(o), b = d.dot(u), den = 1 - b * b;
+  if (den < 1e-4) return null; return (b * u.dot(w) - d.dot(w)) / den; }
+hero.addEventListener('pointerdown', e => { if (!cutting || e.target !== cv) return;
+  const i = handleAt(e); if (i < 0) return;
+  e.stopPropagation(); e.preventDefault();
+  const h = handles[i], d = new THREE.Vector3(); d.setComponent(AX.indexOf(h.userData.ax), 1);
+  const p0 = h.position.clone(), t0 = axisT(p0, d); if (t0 === null){ toast('Gira un poco la vista para mover esta cara'); return; }
+  cDrag = {i, d, p0, t0, v0: h.position[h.userData.ax]}; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+  hero.style.cursor = 'grabbing'; dirty = true; }, {capture: true});
+cv.addEventListener('pointermove', e => {
+  if (cDrag){ rayFrom(e); const t = axisT(cDrag.p0, cDrag.d); if (t === null) return;
+    const h = handles[cDrag.i], a = h.userData.ax, gap = Math.max(0.1, spacing * 2);
+    let v = cDrag.v0 + (t - cDrag.t0);
+    if (h.userData.max) cb.max[a] = Math.min(cbFull.max[a], Math.max(cb.min[a] + gap, v));
+    else cb.min[a] = Math.max(cbFull.min[a], Math.min(cb.max[a] - gap, v));
+    applyCut(); return; }
+  if (cutting && !e.buttons){ const i = handleAt(e); if (i !== cHover){ cHover = i; hero.style.cursor = i >= 0 ? 'grab' : ''; dirty = true; } } });
+const endDrag = () => { if (!cDrag) return; cDrag = null; hero.style.cursor = cHover >= 0 ? 'grab' : ''; dirty = true; };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+$('#bCut').addEventListener('click', () => cutMode(!cutting));
+$('#cDone').addEventListener('click', () => cutMode(false));
+$('#cReset').addEventListener('click', () => { cb.copy(cbFull); applyCut(); });
+let fly = null;
+(function flyLoop(){ requestAnimationFrame(flyLoop); if (!fly) return;
+  const k = Math.min(1, (performance.now() - fly.t0) / 450), e = 1 - (1 - k) ** 3;
+  controls.target.lerpVectors(fly.t1, fly.t2, e); camera.position.lerpVectors(fly.p1, fly.p2, e); dirty = true; if (k >= 1) fly = null; })();
+function focusAt(ev){
+  const r = cv.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
+  const target = viewMode === 'mesh' && meshObj ? meshObj : points; if (!target) return;
+  const hit = firstHit(ray.intersectObject(target, false)); if (!hit) return;
+  controls.autoRotate = false; press($('#bSpin'), false);
+  const off = camera.position.clone().sub(controls.target), dist = Math.min(off.length(), Math.max(controls.minDistance * 4, radius * 0.13));
+  fly = {t0: performance.now(), t1: controls.target.clone(), t2: hit.point.clone(), p1: camera.position.clone(), p2: hit.point.clone().add(off.setLength(dist))};
+}
+let lastTap = null;
+cv.addEventListener('dblclick', e => { if (!measuring && e.pointerType !== 'touch') focusAt(e); });
+cv.addEventListener('pointerup', e => { if (e.pointerType !== 'touch' || measuring || !downAt) return;
+  if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) return;
+  const now = performance.now();
+  if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30){ lastTap = null; focusAt(e); }
+  else lastTap = {t: now, x: e.clientX, y: e.clientY}; });
+cv.addEventListener('pointerup', e => { if (!measuring || !downAt || !e.isPrimary) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), dt = performance.now() - downAt.t; downAt = null;
+  if (moved < 6 && dt < 600) pick(e); });
+$('#bMeasure').addEventListener('click', () => measureMode(!measuring));
+$('.mtools').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'clear') clearMeasures(); else setTool(b.dataset.t); });
+
+async function setView(v){
+  const n = NUBES.find(x => x.id === shownId); if (v === 'mesh' && !(n && n.mesh)) return;
+  if (v === 'mesh' && meshFor !== n.id){ show('Cargando el modelo sólido', 'Se descarga una sola vez.', {spin: true});
+    try { await loadMesh(n); } catch (e) { show('No se pudo cargar el modelo sólido', e.message || ''); return; } hide(); }
+  viewMode = v; points.visible = v === 'pts'; $('#sizeBox').hidden = v === 'mesh';
+  $('#hudPts').innerHTML = v === 'mesh' ? '<b>' + esc((pickMesh(n).nt / 1e6).toLocaleString('es', {maximumFractionDigits: 1})) + ' M</b> triángulos' : '<b>' + esc((points.geometry.attributes.position.count / 1e6).toLocaleString('es', {maximumFractionDigits: 1})) + ' M</b> puntos'; if (meshObj) meshObj.visible = v === 'mesh'; segView(); meshColor(); dirty = true;
+}
+
+/* capilla de muestra: nave de muros encalados, cubierta de teja a dos aguas, torre campanario y plaza */
+function demo(){
+  const P = [], C = [], rnd = (a, b) => a + Math.random() * (b - a);
+  const add = (x, y, z, r, g, b) => { P.push(x, y, z); C.push(r, g, b); };
+  for (let i = 0; i < 120000; i++){ const x = rnd(-45, 45), z = rnd(-45, 45), y = 0.15*Math.sin(x*0.2)*Math.cos(z*0.17) + rnd(-.03,.03);
+    const plaza = Math.abs(x) < 14 && z > 12 && z < 40, k = rnd(-.05,.05);
+    if (plaza) add(x, y, z, 0.62+k, 0.58+k, 0.52+k); else add(x, y, z, 0.28+k, 0.45+k, 0.18+k*0.6); }
+  const wall = (n, f) => { for (let i = 0; i < n; i++){ const [x, y, z, dark] = f(); const w = dark ? 0.18 : 0.9 + rnd(-.05,.03); add(x, y, z, w, w*0.97, w*0.92); } };
+  // nave: x[-7,7] z[-22,12] alto 9
+  wall(46000, () => { const s = Math.floor(Math.random()*4), u = Math.random(), h = rnd(0, 9); let x, z;
+    if (s === 0){ x = -7; z = -22 + u*34; } else if (s === 1){ x = 7; z = -22 + u*34; } else if (s === 2){ x = -7 + u*14; z = -22; } else { x = -7 + u*14; z = 12; }
+    const win = (s < 2) && h > 4 && h < 7 && ((z + 22) % 8) > 5.5; const door = s === 3 && Math.abs(x) < 1.8 && (h < 4 || (h < 5.6 && x*x + (h-4)**2 < 3.24));
+    return [x, h, z, win || door]; });
+  // frontón
+  wall(6000, () => { const x = rnd(-7, 7), h = rnd(0, 4.2 * (1 - Math.abs(x) / 7)); return [x, 9 + h, 12, false]; });
+  // cubierta de teja a dos aguas
+  for (let i = 0; i < 38000; i++){ const x = rnd(-7.8, 7.8), z = rnd(-22.6, 12.4), y = 9 + 4.2 * (1 - Math.abs(x) / 7.8), k = rnd(-.06,.05), stripe = (Math.floor((z + 30) * 2.2) % 2) * 0.04;
+    add(x, y, z, 0.66 + k - stripe, 0.24 + k*0.5, 0.17); }
+  // torre campanario delante a la izquierda: x[-11,-5] z[10,16]
+  wall(30000, () => { const s = Math.floor(Math.random()*4), u = Math.random(), h = rnd(0, 21); let x, z;
+    if (s === 0){ x = -11; z = 10 + u*6; } else if (s === 1){ x = -5; z = 10 + u*6; } else if (s === 2){ x = -11 + u*6; z = 10; } else { x = -11 + u*6; z = 16; }
+    const bell = h > 16 && h < 20 && ((s < 2 ? z - 10 : x + 11) > 1.6) && ((s < 2 ? z - 10 : x + 11) < 4.4); return [x, h, z, bell]; });
+  for (let i = 0; i < 7000; i++){ const x = rnd(-11.4, -4.6), z = rnd(9.6, 16.4), t = Math.max(Math.abs(x + 8), Math.abs(z - 13)) / 3.4; add(x, 21 + 4.5 * (1 - t), z, 0.62 + rnd(-.05,.05), 0.22, 0.16); }
+  for (let i = 0; i < 600; i++) add(-8 + rnd(-.08,.08), 25.5 + rnd(0, 1.6), 13 + rnd(-.08,.08), 0.85, 0.75, 0.4);
+  // árboles
+  const trees = [[-26,-18],[-30,6],[24,-26],[28,4],[20,30],[-24,30],[-34,-34],[34,-8]];
+  for (const [tx, tz] of trees){ const r = rnd(2.4, 3.6);
+    for (let i = 0; i < 2600; i++){ const a = rnd(0, 6.283), b = Math.acos(rnd(-1, 1)), rr = r * Math.cbrt(Math.random()), k = Math.random()*0.16;
+      add(tx + rr*Math.sin(b)*Math.cos(a), r + 2.6 + rr*Math.cos(b)*0.9, tz + rr*Math.sin(b)*Math.sin(a), 0.10 + k*0.4, 0.34 + k, 0.13); }
+    for (let i = 0; i < 300; i++) add(tx + rnd(-.2,.2), rnd(0, 2.8), tz + rnd(-.2,.2), 0.35, 0.24, 0.15); }
+  return {pos: new Float32Array(P), rgb: new Float32Array(C)};
+}
+
+/* lector LAS sin comprimir (formatos 0–3, 6–8) */
+function parseLAS(buf){
+  const v = new DataView(buf);
+  if (String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== 'LASF') throw new Error('El archivo no es un .las válido.');
+  if (v.getUint8(104) & 128) throw new Error('Este archivo está comprimido (LAZ). Conviértelo a .las sin comprimir.');
+  const off = v.getUint32(96, true), fid = v.getUint8(104) & 63, len = v.getUint16(105, true);
+  let n = v.getUint32(107, true); if (!n && v.getUint8(25) >= 4) n = Number(v.getBigUint64(247, true));
+  const sx = v.getFloat64(131, true), sy = v.getFloat64(139, true), sz = v.getFloat64(147, true);
+  const ox = v.getFloat64(155, true), oy = v.getFloat64(163, true), oz = v.getFloat64(171, true);
+  const cx = (v.getFloat64(179, true) + v.getFloat64(187, true)) / 2, cy = (v.getFloat64(195, true) + v.getFloat64(203, true)) / 2, cz = (v.getFloat64(211, true) + v.getFloat64(219, true)) / 2;
+  const rof = {2:20, 3:28, 5:28, 7:30, 8:30, 10:30}[fid];
+  const step = Math.max(1, Math.ceil(n / MAX_PTS)), m = Math.floor(n / step);
+  const pos = new Float32Array(m * 3), rgb = rof ? new Float32Array(m * 3) : null; let mx = 0;
+  for (let k = 0; k < m; k++){ const p = off + k * step * len;
+    pos[k*3] = v.getInt32(p, true) * sx + ox - cx; pos[k*3+1] = v.getInt32(p + 8, true) * sz + oz - cz; pos[k*3+2] = -(v.getInt32(p + 4, true) * sy + oy - cy);
+    if (rgb){ for (let j = 0; j < 3; j++){ const q = v.getUint16(p + rof + j*2, true); rgb[k*3+j] = q; if (q > mx) mx = q; } } }
+  if (rgb){ if (!mx) return {pos, rgb: null}; const d = mx > 255 ? 65535 : 255; for (let i = 0; i < rgb.length; i++) rgb[i] /= d; }
+  return {pos, rgb};
+}
+function parsePLY(buf){ const g = new THREE.PLYLoader().parse(buf); return {pos: g.attributes.position.array, rgb: g.attributes.color ? g.attributes.color.array : null}; }
+const parse = (buf, name) => /\.las$/i.test(name) ? parseLAS(buf) : parsePLY(buf);
+
+/* nubes ya decodificadas: cambiar de iglesia no vuelve a descargar ni decodificar (setCloud mueve los puntos, por eso se usa una copia) */
+const cloudCache = new Map(), cloudWait = new Map();
+function getCloud(n, loud){
+  if (cloudCache.has(n.id)) return Promise.resolve(cloudCache.get(n.id));
+  if (cloudWait.has(n.id)){ if (loud) show('Cargando ' + n.nombre, 'Un momento…', {spin: true}); return cloudWait.get(n.id); }
+  const job = (async () => {
+    let done = 0; if (loud) show('Descargando ' + n.nombre, 'Parte 0 de ' + n.files.length + '…', {spin: true});
+    const bufs = await Promise.all(n.files.map((f, i) => fetch(f).then(r => { if (!r.ok) throw new Error('El servidor respondió ' + r.status + '.'); return r.blob(); }).then(b => unpng(b, n.bytes[i]))
+      .then(b => { done++; if (loud) show('Descargando ' + n.nombre, 'Parte ' + done + ' de ' + n.files.length + '…', {spin: true}); return b; })));
+    const total = bufs.reduce((s, b) => s + b.byteLength / 9, 0), pos = new Float32Array(total * 3), rgb = new Uint8Array(total * 3);
+    const [ex, ey, ez] = n.ext; let o = 0;
+    for (const b of bufs){ const m = b.byteLength / 9, q = new Uint16Array(b, 0, m * 3), c = new Uint8Array(b, m * 6, m * 3);
+      for (let k = 0; k < m; k++, o++){ const x = q[k*3] / 65535 * ex, y = q[k*3+1] / 65535 * ey, z = q[k*3+2] / 65535 * ez;
+        pos[o*3] = x; pos[o*3+1] = z; pos[o*3+2] = -y; } // E57/LAS usan Z arriba
+      rgb.set(c, (o - m) * 3); }
+    const d = {pos, rgb}; cloudCache.set(n.id, d); return d; })();
+  cloudWait.set(n.id, job); job.catch(() => cloudWait.delete(n.id)); return job;
+}
+/* Portada: las dos iglesias a la vez, una junto a la otra, girando cada una sobre sí misma.
+   Es solo una vista de presentación: cada nube se escala a un tamaño parecido y se usa una parte pareja de sus puntos. */
+const COVER = IGLESIAS.map(ig => (NUBES.find(c => c.iglesia === ig.id && c.url === 'q16' && c.parte === 'Exterior') || {}).id).filter(Boolean);
+function ptsMat(size){ const m = new THREE.PointsMaterial({size, sizeAttenuation: true, vertexColors: true, map: mat.map, alphaTest: 0.4}); m.onBeforeCompile = mat.onBeforeCompile; return m; }
+function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.classList.remove('active')); }
+async function buildPair(){
+  if (COVER.length < 2 || pair) return;
+  const ds = await Promise.all(COVER.map(id => getCloud(NUBES.find(x => x.id === id), false)));
+  const g0 = new THREE.Group(), cap = MOB ? 1.1e6 : 3e6;
+  ds.forEach((d, i) => {
+    // solo la iglesia y su entorno cercano (un círculo alrededor del centro), para que se lean bien las dos
+    const n = d.pos.length / 3, want = Math.round(cap / ds.length * (i ? 0.85 : 1.15)), rb = rbox(d.pos), c = new THREE.Vector3(), sz = new THREE.Vector3();
+    rb.getCenter(c); rb.getSize(sz); const R = Math.max(sz.x, sz.z) * 0.5 * 0.5, R2 = R * R, k = 1 / R;
+    const pos = new Float32Array(want * 3), col = new Uint8Array(want * 3); let m = 0, seen = 0;
+    for (let j = 0; j < n && m < want; j++){ const dx = d.pos[j*3] - c.x, dz = d.pos[j*3+2] - c.z; seen++;
+      if (dx * dx + dz * dz > R2) continue;
+      pos[m*3] = dx * k; pos[m*3+1] = (d.pos[j*3+1] - c.y) * k; pos[m*3+2] = dz * k; col.set(d.rgb.subarray(j*3, j*3 + 3), m*3); m++; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, m * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(col.subarray(0, m * 3), 3, true));
+    // tamaño de punto: separación media de la nube, ajustada por la fracción de puntos usada
+    const sp = Math.sqrt(Math.max(sz.x * sz.z, sz.x * sz.y, sz.y * sz.z) / n) * Math.sqrt(seen / m) * 1.6 * k;
+    const o = new THREE.Points(g, ptsMat(sp)); o.position.set(i ? 1.05 : -1.05, 0, i ? 0.25 : -0.25); o.rotation.y = i ? -0.5 : 0.5; g0.add(o); });
+  pair = g0; pair.visible = false; scene.add(pair);
+  if (!hero.classList.contains('exploring')){ cv.classList.add('fade'); await new Promise(r => setTimeout(r, RM ? 0 : 450)); showPair(true); cv.classList.remove('fade'); }
+}
+// distancia de cámara para que las dos iglesias quepan en el espacio libre de la portada, sea cual sea el tamaño de la ventana
+function pairCam(){
+  const w = hero.clientWidth, h = hero.clientHeight, a = w / h, tv = Math.tan(camera.fov * Math.PI / 360), th = tv * a, b = coverBand();
+  const bw = w > 760 ? 0.94 : 1.02, bh = Math.max(0.2, (b.bottom - b.top) / h * 1.08);
+  // en pantallas angostas una iglesia sobre la otra; en anchas, una al lado de la otra
+  const tall = w <= 760; if (pair) pair.children.forEach((o, i) => o.position.set(tall ? 0 : (i ? 1.05 : -1.05), tall ? (i ? -0.8 : 0.8) : 0, tall ? 0 : (i ? 0.25 : -0.25)));
+  const d = tall ? Math.max(1.25 / (th * bw), 1.75 / (tv * bh)) : Math.max(2.05 / (th * bw), 0.6 / (tv * bh));
+  const dir = new THREE.Vector3(0, 0.3, 1).normalize();
+  controls.target.set(0, -0.02, 0); camera.position.copy(dir.multiplyScalar(d)); camera.lookAt(controls.target); dirty = true; }
+function showPair(on){
+  if (!pair) return; on = on && !hero.classList.contains('exploring');
+  pair.visible = on; group.visible = !on; if (grid) grid.visible = !on;
+  if (on){ camera.near = 0.01; camera.far = 100; pairCam(); }
+  else { camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; }
+  frame();
+}
+let shownId = null;
+async function load(n){
+  if (!n) return;
+  if (n.id === shownId && points){ cur = n.id; renderList(); return; } // ya está en pantalla: no se descarga de nuevo
+  cur = n.id; renderList();
+  // mientras se descarga otra nube no se deja ver la iglesia anterior de fondo
+  if (points){ points.visible = false; if (meshObj) meshObj.visible = false; cv.classList.remove('fade'); dirty = true; }
+  if (n.muestra){ show('Cargando vista de muestra', '', {spin: true}); await new Promise(r => setTimeout(r, 40)); const d = demo(); setCloud(d.pos, d.rgb, 'Muestra · ' + n.nombre); shownId = n.id; $('#viewBox').hidden = true;
+    toast('Vista de muestra: la nube de puntos de Tocachi se subirá pronto'); return; }
+  if (n.url === 'demo'){ show('Generando la capilla de muestra', '', {spin: true}); await new Promise(r => setTimeout(r, 40)); const d = demo(); setCloud(d.pos, d.rgb, n.nombre); shownId = n.id; return; }
+  if (!n.url){ return; }
+  if (n.url === 'q16'){
+    try {
+      const d = await getCloud(n, true);
+      setCloud(d.pos.slice(), d.rgb, n.nombre); shownId = n.id; $('#viewBox').hidden = !n.mesh; if (n.techo) roofCut(n.techo); markPick(); return;
+    } catch (e) { show('No se pudo abrir esta nube', (e.message || '') + ' Revisa la conexión e inténtalo de nuevo.', {demo: true}); return; }
+  }
+  show('Descargando ' + n.nombre, 'Puede tardar según el tamaño del archivo.', {spin: true});
+  try { const r = await fetch(n.url); if (!r.ok) throw new Error('El servidor respondió ' + r.status + '.'); const d = parse(await r.arrayBuffer(), n.url); setCloud(d.pos, d.rgb, n.nombre); }
+  catch (e) { show('No se pudo abrir esta nube', (e.message || '') + ' Revisa el enlace o inténtalo más tarde.', {demo: true}); }
+}
+/* Los datos vienen empaquetados sin pérdida en los píxeles RGB de un PNG: se leen de vuelta como bytes */
+async function unpng(blob, n){
+  const bmp = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(bmp, 0, 0);
+  const px = x.getImageData(0, 0, c.width, c.height).data, out = new Uint8Array(n);
+  for (let i = 0, j = 0; j < n; i += 4){ out[j++] = px[i]; if (j < n) out[j++] = px[i+1]; if (j < n) out[j++] = px[i+2]; }
+  bmp.close && bmp.close(); return out.buffer;
+}
+async function openFile(f){
+  if (!f) return; cur = null; renderList(); show('Abriendo ' + f.name, 'Se procesa en tu equipo, no se sube a internet.', {spin: true});
+  try { const d = parse(await f.arrayBuffer(), f.name); setCloud(d.pos, d.rgb, f.name); shownId = null; $('#viewBox').hidden = true; explore(true); }
+  catch (e) { show('No se pudo abrir el archivo', e.message || ''); }
+}
+
+function renderList(){ $('#list').innerHTML = NUBES.filter(n => (n.url && n.url !== 'demo') || n.muestra).map(n => { const ig = IGLESIAS.find(i => i.id === n.iglesia);
+  return '<button class="item" type="button" data-id="'+esc(n.id)+'" aria-pressed="'+(n.id===cur)+'">'+esc(n.nombre)+'<small>'+esc(ig.era + (n.muestra ? ' · vista de muestra' : ''))+'</small></button>'; }).join(''); }
+
+const press = (b, on) => b.setAttribute('aria-pressed', on);
+$('#list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) load(NUBES.find(x => x.id === b.dataset.id)); });
+$('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+$('#colorSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) setMode(b.dataset.m); });
+$('#size').addEventListener('input', e => { userK = +e.target.value / 2.5; intro = 1; lod(); $('#sizeV').textContent = (+e.target.value).toLocaleString('es'); });
+$('#bReset').addEventListener('click', () => view('reset'));
+$('#dirSeg').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; controls.autoRotate = false; press($('#bSpin'), false); fly = null; view(b.dataset.d); });
+$('#bSpin').addEventListener('click', e => { controls.autoRotate = !controls.autoRotate; press(e.currentTarget, controls.autoRotate); });
+$('#bGrid').addEventListener('click', e => { showGrid = !showGrid; press(e.currentTarget, showGrid); placeGrid(); });
+$('#bRot').addEventListener('click', () => { clearMeasures(); group.rotation.x -= Math.PI / 2; group.updateMatrixWorld(true); resetCut(); applyColor(); meshColor(); placeGrid(); view('reset'); });
+$('#bFull').addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : hero.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+$('#bFile').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
+hero.addEventListener('dragover', e => e.preventDefault());
+hero.addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
+$('#bExit').addEventListener('click', () => explore(false));
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#howto').hidden) help(false); else if (hero.classList.contains('exploring')) explore(false); });
+$('#picks').innerHTML = IGLESIAS.map(ig => { const cs = NUBES.filter(c => c.iglesia === ig.id);
+  const muestra = cs.length && cs.every(c => c.muestra);
+  return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
+  + cs.map((c, i) => '<button type="button" class="'+(c.url ? 'on' : '')+'" data-pick="'+esc(c.id)+'">'+esc(cs.length > 1 ? c.parte + ' en 3D' : 'Ver en 3D')+'</button>').join('')
+  + '<a href="#'+esc(ig.id)+'">Historia y ubicación</a></div></div>'; }).join('');
+$('#picks').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const n = NUBES.find(x => x.id === b.dataset.pick);
+  if (!n.url && !n.muestra){ toast(n.nombre + ': se agregará próximamente'); return; } explore(true); load(n); });
+let toastT = 0;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+document.querySelector('.subnav [data-go]').addEventListener('click', () => setTimeout(() => explore(true), RM ? 0 : 500));
+function sheet(open){ hero.classList.toggle('open', open); $('#bPanel').setAttribute('aria-expanded', open); }
+$('#bPanel').addEventListener('click', () => sheet(!hero.classList.contains('open')));
+// en el celular el panel de ajustes tapa la iglesia: se cierra al usar uno de sus botones o al tocar el 3D
+$('#panel').addEventListener('click', e => { if (MOB && e.target.closest('button') && !e.target.closest('#bFile')) setTimeout(() => sheet(false), 150); });
+cv.addEventListener('pointerdown', () => { if (hero.classList.contains('open')) sheet(false); }, true);
+cv.addEventListener('keydown', e => { if (/^r$/i.test(e.key)) view('reset'); if (/^t$/i.test(e.key)) view('top'); });
+
+resize(); load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')).then(() => setTimeout(() => buildPair().catch(() => {}), 1200));
+}
+</script>
+</body>
+</html>
