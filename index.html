@@ -361,6 +361,17 @@ footer p{margin:0 0 6px}
   .hero.split .pick b,.hero.split .pick .yr{text-shadow:0 2px 14px rgba(0,0,0,.85)}
   .hero.split .pick{background:linear-gradient(0deg,rgba(7,8,11,.75) 0%,rgba(7,8,11,0) 45%)}
 }
+@media(max-width:760px){
+  /* barra de herramientas del 3D en celular: entra en el ancho y se esconde cuando se abren los Ajustes */
+  .tbar{left:10px;right:10px;transform:none;justify-content:center;gap:6px;bottom:calc(58px + env(safe-area-inset-bottom))}
+  .tbar .vtoggle{width:auto;flex:0 1 160px}
+  .tbar .mbtn{padding:0 11px;font-size:13px;gap:6px;min-height:44px}
+  .tbar .mbtn svg{width:16px;height:16px}
+  .hero.open .tbar,.hero.open .mbar,.hero.open .hud,.hero.open .compass{opacity:0!important;visibility:hidden!important;pointer-events:none}
+  .panel{padding-bottom:calc(18px + env(safe-area-inset-bottom));z-index:6}
+  .compass{bottom:calc(116px + env(safe-area-inset-bottom))}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
