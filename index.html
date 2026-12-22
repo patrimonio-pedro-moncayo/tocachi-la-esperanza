@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#10131a">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -301,7 +305,6 @@ footer p{margin:0 0 6px}
 .hero.split .title h1{font-size:clamp(28px,3vw,44px)}
 .hero.split .title p{display:none}
 .hero.split .title .hint{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:6px 14px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04)}
-.hero.split .title .hint::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff6b73;box-shadow:0 0 0 3px rgba(255,107,115,.25)}
 .hero.split .picks::before{top:calc(var(--ptop,180px) + 12px)}
 @media(max-width:760px){.hero.split .title .eyebrow{font-size:10px;letter-spacing:.14em;margin-bottom:6px}.hero.split .title h1{font-size:clamp(24px,6.6vw,32px)}.hero.split .title .hint{display:none}.hero.split .picks::before{top:calc(var(--ptop,120px) + (100% - var(--ptop,120px))*var(--s))}}
 .credit{display:flex;align-items:baseline;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}.credit span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gsoft)}.credit b{font:600 22px Literata,serif;color:#fff}
@@ -331,6 +334,13 @@ footer p{margin:0 0 6px}
   .wms .wm[data-ig=esperanza]{width:auto;top:calc(var(--ptop,120px) + 4px)}
   .wms .wm[data-ig=tocachi]{width:auto;top:calc(var(--ptop,120px) + (100% - var(--ptop,120px)) * var(--s) + 6px)}
 }
+/* portada: la parte baja de las nubes se desvanece hacia el fondo */
+.hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%)}
+.hero.split .poster{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 95%);mask-image:linear-gradient(180deg,#000 55%,transparent 95%)}
+/* nombres: solo contorno; al pasar el mouse, relleno rojo */
+.wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.34);transition:color .45s,-webkit-text-stroke-color .45s}
+.hero[data-focus=esperanza] .wms .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms .wm[data-ig=tocachi]{color:rgba(255,107,115,.3);-webkit-text-stroke-color:rgba(255,107,115,.6)}
+@media(max-width:760px){.wms .wm{-webkit-text-stroke-width:1px}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1072,10 +1082,11 @@ function focusPane(ig){ sTarget = ig === COVER_IG[0] ? 0.6 : ig === COVER_IG[1] 
 function paneRects(W, H){
   const vert = W <= 760, hd = document.querySelector('.title .head').getBoundingClientRect(), hr = hero.getBoundingClientRect(), top = Math.max(0, hd.bottom - hr.top);
   hero.style.setProperty('--ptop', top + 'px');
-  if (!vert){ const y0 = top * 0.75, foot = Math.min(190, H * 0.24), a = sCur * W;
-    return [[0, y0, a, H - y0 - foot], [a, y0, W - a, H - y0 - foot]]; }
-  const avail = H - top, h0 = avail * sCur, foot = 92;
-  return [[0, top, W, h0 - foot], [0, top + h0, W, avail - h0 - foot]];
+  // cada mitad llega hasta abajo; la parte baja se difumina con la máscara del lienzo
+  if (!vert){ const y0 = top * 0.7, a = sCur * W;
+    return [[0, y0, a, H - y0], [a, y0, W - a, H - y0]]; }
+  const avail = H - top, h0 = avail * sCur;
+  return [[0, top, W, h0], [0, top + h0, W, avail - h0]];
 }
 function renderPair(){
   const W = cv.clientWidth, H = cv.clientHeight; sCur += (sTarget - sCur) * 0.14; if (Math.abs(sTarget - sCur) > 0.001) dirty = true;
@@ -1085,8 +1096,8 @@ function renderPair(){
     if (w < 10 || h < 10) return; const o = pair.children[i], cam = pcams[i];
     pair.children.forEach((c, j) => c.visible = j === i);
     pang[i] += RM ? 0.0006 : 0.0035;
-    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.62 : 0.56) / Math.sin(Math.min(vf, hf)), e = 0.3;
-    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.updateProjectionMatrix();
+    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.74 : 0.7) / Math.sin(Math.min(vf, hf)), e = 0.3;
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, h * (W <= 760 ? 0.1 : 0.02), w, h); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
