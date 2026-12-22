@@ -311,7 +311,7 @@ footer p{margin:0 0 6px}
 .hero.split .title .hint{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:500 clamp(13px,1vw,16px) Inter,sans-serif;color:var(--gsoft);padding:6px 14px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04)}
 .hero.split .picks::before{top:calc(var(--ptop,180px) + 12px)}
 @media(max-width:760px){.hero.split .title .eyebrow{font-size:10px;letter-spacing:.14em;margin-bottom:6px}.hero.split .title h1{font-size:clamp(24px,6.6vw,32px)}.hero.split .title .hint{display:none}.hero.split .picks::before{top:calc(var(--ptop,120px) + (100% - var(--ptop,120px))*var(--s))}}
-.credit{display:flex;align-items:baseline;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}.credit span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gsoft)}.credit b{font:600 22px Literata,serif;color:#fff}
+.credit{max-width:none;margin:22px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--gsoft)}.credit b{font-weight:600;color:#e6e9ef}
 .hero.waiting::before{content:'Cargando las nubes de puntos…';position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:8px 16px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 .hero.waiting::before{display:none}
@@ -505,7 +505,7 @@ footer p{margin:0 0 6px}
   </div>
 </section>
 
-<footer class="band"><div class="wrap"><p>Proyecto de levantamiento arquitectónico y documentación digital del patrimonio. Iglesia de Tocachi e Iglesia de La Esperanza, cantón Pedro Moncayo, Pichincha, Ecuador.</p><p>Visor de código abierto hecho con three.js.</p><div class="credit"><span>Hecho por</span><b>Alex Diego Lora</b></div></div></footer>
+<footer class="band"><div class="wrap"><p>Proyecto de levantamiento arquitectónico y documentación digital del patrimonio. Iglesia de Tocachi e Iglesia de La Esperanza, cantón Pedro Moncayo, Pichincha, Ecuador.</p><p>Visor de código abierto hecho con three.js.</p><p class="credit">© 2026 · Hecho por <b>Alex Diego Lora</b></p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
