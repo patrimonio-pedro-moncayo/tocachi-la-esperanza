@@ -103,7 +103,7 @@ html{scroll-padding-top:64px}
 .toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-8px);z-index:6;background:#fff;color:#10131a;font:500 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .msg{pointer-events:none}.msg .go{pointer-events:auto}
-.hero:not(.exploring) .msg{background:transparent;align-items:start;padding-top:90px}
+.hero:not(.exploring) .msg{display:none}
 .hero:not(.exploring) .msg b{font-size:16px;font-family:Inter,sans-serif}
 .msg b{display:block;font-family:Literata,serif;font-size:24px;color:#fff;margin-bottom:6px}
 .msg>div{max-width:440px}
@@ -262,6 +262,63 @@ footer p{margin:0 0 6px}
   .pick{padding:12px}
   .hero::after{background:linear-gradient(180deg,rgba(7,8,11,.7) 0%,rgba(7,8,11,0) 22%,rgba(7,8,11,0) 55%,rgba(7,8,11,.9) 100%)}
 }
+/* ---------- portada dividida ---------- */
+.hero{--s:.5}
+.hero.split::after{background:linear-gradient(180deg,rgba(7,8,11,.8) 0%,rgba(7,8,11,0) 24%,rgba(7,8,11,0) 66%,rgba(7,8,11,.92) 100%)}
+.hero.split .picks{position:absolute;inset:0;width:auto;margin:0;display:block;pointer-events:none}
+.hero.split .pick{position:absolute;top:0;bottom:0;background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0 clamp(20px,3.6vw,56px) clamp(46px,7vh,84px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;pointer-events:auto;cursor:pointer;transition:background .5s}
+.hero.split .pick[data-ig=esperanza]{left:0;width:calc(var(--s)*100%)}
+.hero.split .pick[data-ig=tocachi]{right:0;width:calc((1 - var(--s))*100%);align-items:flex-end;text-align:right}
+.hero.split .pick[data-ig=tocachi] .row{justify-content:flex-end}
+.hero.split .picks::before{content:"";position:absolute;top:18%;bottom:12%;left:calc(var(--s)*100%);width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.28),transparent)}
+.hero.split[data-focus=esperanza] .pick[data-ig=tocachi],.hero.split[data-focus=tocachi] .pick[data-ig=esperanza]{background:rgba(7,8,11,.42)}
+.hero.split .pick .yr{font-size:clamp(22px,2.2vw,32px);letter-spacing:.02em}
+.hero.split .pick b{font-size:clamp(28px,3.4vw,52px);line-height:1.04;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hero.split .pick small{font-size:14px;margin-top:4px}
+.hero.split .pick .row{margin-top:14px}
+.pick .wm{display:none}
+.hero.split .pick .wm{display:block;position:absolute;top:22%;left:50%;transform:translateX(-50%);font:600 clamp(120px,17vw,300px)/1 Literata,serif;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;transition:-webkit-text-stroke-color .5s}
+.hero.split[data-focus=esperanza] .pick[data-ig=esperanza] .wm,.hero.split[data-focus=tocachi] .pick[data-ig=tocachi] .wm{-webkit-text-stroke-color:rgba(255,107,115,.35)}
+.hero.split .title{padding-top:78px}
+.hero.split .title .head{position:relative;z-index:1}
+.hero.split .pick .wm{top:30%;-webkit-text-stroke-color:rgba(255,255,255,.07)}
+.hero.exploring .picks{visibility:hidden}
+@media(max-width:760px){
+  .hero.split .pick{padding:0 16px 14px;justify-content:flex-end}
+  .hero.split .pick[data-ig=esperanza]{left:0;right:0;width:auto;top:var(--ptop,120px);bottom:auto;height:calc((100% - var(--ptop,120px))*var(--s))}
+  .hero.split .pick[data-ig=tocachi]{left:0;right:0;width:auto;top:auto;bottom:0;height:calc((100% - var(--ptop,120px))*(1 - var(--s)));align-items:flex-start;text-align:left}
+  .hero.split .pick[data-ig=tocachi] .row{justify-content:flex-start}
+  .hero.split .picks::before{top:calc(var(--ptop,120px) + (100% - var(--ptop,120px))*var(--s));bottom:auto;left:10%;right:10%;width:auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+  .hero.split .pick b{font-size:24px}.hero.split .pick .yr{font-size:18px}.hero.split .pick small{display:none}
+  .hero.split .pick .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hero.split .pick button,.hero.split .pick a{width:auto;min-height:36px;padding:0 12px}
+  .hero.split .pick .wm{font-size:130px;top:4%}
+  .hero.split .title{padding-top:58px}
+  .hero.split .cue{display:none}
+  .hero.split .pick .row a{display:none}
+}
+.title .eyebrow,.title .hint{display:none}
+.hero.split .title .eyebrow{display:block;font:600 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff6b73;margin-bottom:10px}
+.hero.split .title h1{font-size:clamp(28px,3vw,44px)}
+.hero.split .title p{display:none}
+.hero.split .title .hint{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:6px 14px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04)}
+.hero.split .title .hint::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff6b73;box-shadow:0 0 0 3px rgba(255,107,115,.25)}
+.hero.split .picks::before{top:calc(var(--ptop,180px) + 12px)}
+@media(max-width:760px){.hero.split .title .eyebrow{font-size:10px;letter-spacing:.14em;margin-bottom:6px}.hero.split .title h1{font-size:clamp(24px,6.6vw,32px)}.hero.split .title .hint{display:none}.hero.split .picks::before{top:calc(var(--ptop,120px) + (100% - var(--ptop,120px))*var(--s))}}
+.credit{display:flex;align-items:baseline;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}.credit span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gsoft)}.credit b{font:600 22px Literata,serif;color:#fff}
+.hero.waiting::before{content:'Cargando las nubes de puntos…';position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:8px 16px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.poster{position:absolute;object-fit:contain;pointer-events:none;transition:opacity .6s ease;z-index:0}.hero:not(.split):not(.waiting) .poster,.poster.off{opacity:0}
+.hero.waiting::before{display:none}
+.dirpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--gline);position:relative}
+.dirpad::before{content:"";position:absolute;inset:50% auto auto 50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);pointer-events:none}
+.dirpad button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--gline);border-radius:12px;background:rgba(14,17,23,.8);color:var(--gink);font:500 11px Inter,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.dirpad button svg{width:18px;height:18px}
+.dirpad button:hover{background:rgba(255,255,255,.1)}
+.dirpad button:active{background:var(--red);border-color:var(--red);color:#fff}
+.dirpad .dn{grid-area:1/2}.dirpad .dw{grid-area:2/1}.dirpad .dt{grid-area:2/2;border-radius:50%;background:rgba(216,50,60,.18);border-color:rgba(255,107,115,.45)}.dirpad .de{grid-area:2/3}.dirpad .ds{grid-area:3/2}
+.hero.split .pick{container-type:inline-size}
+.hero.split .pick .wm{font-size:clamp(44px,calc(160cqw / var(--wl)),240px);letter-spacing:-.01em;transition:font-size .1s}
+@media(max-width:760px){.hero.split .pick .wm{font-size:clamp(36px,calc(160cqw / var(--wl)),110px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -269,16 +326,17 @@ footer p{margin:0 0 6px}
 <body>
 
 <section class="hero" id="hero" aria-label="Visor 3D de las iglesias">
+  <img class="poster" id="pst0" src="img/poster-esperanza.webp" alt="" aria-hidden="true" fetchpriority="high"><img class="poster" id="pst1" src="img/poster-tocachi.webp" alt="" aria-hidden="true" fetchpriority="high">
   <canvas id="cv" tabindex="0" aria-label="Nube de puntos en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
 
   <div class="top">
-    <div class="brand"><i></i>Patrimonio digital · Pedro Moncayo</div>
+    <div class="brand"></div>
     <nav class="nav"><a href="#iglesias">Las iglesias</a><a href="#metodo">Cómo se hizo</a><a href="#datos">Datos</a></nav>
   </div>
 
   <div class="title">
-    <div class="head"><h1>Tocachi y La Esperanza, punto por punto</h1>
-    <p>El levantamiento digital de dos iglesias patrimoniales del cantón Pedro Moncayo, en Pichincha, para recorrer en 3D desde el navegador. Gira, acércate y mira cada detalle sin instalar nada.</p></div>
+    <div class="head"><span class="eyebrow">Levantamiento 3D · Cantón Pedro Moncayo, Pichincha</span><h1>Tocachi y La Esperanza, punto por punto</h1>
+    <p>El levantamiento digital de dos iglesias patrimoniales del cantón Pedro Moncayo, en Pichincha, para recorrer en 3D desde el navegador. Gira, acércate y mira cada detalle sin instalar nada.</p><span class="hint">Elige una iglesia para recorrerla en 3D</span></div>
     <div class="picks" id="picks"></div>
   </div>
 
@@ -301,7 +359,7 @@ footer p{margin:0 0 6px}
       </div>
       <div id="legend" hidden><div class="ramp"></div><div><span>0 m</span><span id="hi"></span></div></div>
     </div>
-    <div><h3>Ver desde</h3><div class="seg seg5" id="dirSeg"><button type="button" data-d="top">Arriba</button><button type="button" data-d="n">Norte</button><button type="button" data-d="s">Sur</button><button type="button" data-d="e">Este</button><button type="button" data-d="w">Oeste</button></div></div>
+    <div><h3>Ver desde</h3><div class="dirpad" id="dirSeg"><button type="button" data-d="n" class="dn" title="Ver desde el norte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg><span>Norte</span></button><button type="button" data-d="w" class="dw" title="Ver desde el oeste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg><span>Oeste</span></button><button type="button" data-d="top" class="dt" title="Ver desde arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Arriba</span></button><button type="button" data-d="e" class="de" title="Ver desde el este"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg><span>Este</span></button><button type="button" data-d="s" class="ds" title="Ver desde el sur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg><span>Sur</span></button></div></div>
     <div id="sizeBox"><label for="size"><span>Tamaño del punto</span><span id="sizeV">2,5</span></label><input type="range" id="size" min="1" max="8" step="0.5" value="2.5"></div>
     <div class="btns">
       <button class="btn" type="button" id="bReset">Centrar</button>
@@ -309,7 +367,6 @@ footer p{margin:0 0 6px}
       <button class="btn" type="button" id="bGrid" aria-pressed="true">Cuadrícula</button>
       <button class="btn" type="button" id="bRot">Enderezar 90°</button>
       <button class="btn" type="button" id="bFull">Pantalla completa</button>
-      <button class="btn wide" type="button" id="bFile">Abrir un archivo propio (.las, .ply)</button>
       <input type="file" id="file" accept=".las,.ply">
     </div>
   </aside>
@@ -406,7 +463,7 @@ footer p{margin:0 0 6px}
   </div>
 </section>
 
-<footer class="band"><div class="wrap"><p>Proyecto de levantamiento arquitectónico y documentación digital del patrimonio. Iglesia de Tocachi e Iglesia de La Esperanza, cantón Pedro Moncayo, Pichincha, Ecuador.</p><p>Visor de código abierto hecho con three.js.</p></div></footer>
+<footer class="band"><div class="wrap"><p>Proyecto de levantamiento arquitectónico y documentación digital del patrimonio. Iglesia de Tocachi e Iglesia de La Esperanza, cantón Pedro Moncayo, Pichincha, Ecuador.</p><p>Visor de código abierto hecho con three.js.</p><div class="credit"><span>Hecho por</span><b>Alex Diego Lora</b></div></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -429,12 +486,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'',
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', portada:{file:'data/portada-esperanza.png', bytes:5400000},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'',
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', portada:{file:'data/portada-tocachi.png', bytes:4050000},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -505,7 +562,7 @@ mat.onBeforeCompile = sh => { sh.uniforms.ptMax = ptMax;
 let target = 0.05, spacing = 0.05, userK = 1, intro = 1, points = null, grid = null, cur = null, mode = 'rgb', radius = 10, showGrid = true;
 const center = new THREE.Vector3();
 
-function resize(){ const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (pairOn()) pairCam(); frame(); }
+function resize(){ const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; frame(); dirty = true; }
 // en la portada la iglesia se corre a la derecha (escritorio) o hacia arriba (celular) para dejar espacio al texto
 // franja libre de la portada entre el título y las tarjetas (en píxeles, dentro del visor)
 function coverBand(){ const hr = hero.getBoundingClientRect(), hd = document.querySelector('.title .head').getBoundingClientRect(), pk = $('#picks').getBoundingClientRect();
@@ -532,15 +589,18 @@ function lod(){ if (!points) return; const n = points.geometry.attributes.positi
   // con menos puntos visibles, cada uno crece lo justo para que no queden huecos
   target = spacing * Math.sqrt(n / shown) * 1.35 * userK; if (intro >= 1) mat.size = target; dirty = true; }
 let lastT = 0, touching = false, touchT = 0;
-controls.addEventListener('start', () => { touching = true; clearTimeout(touchT); });
+// cualquier gesto del usuario (girar, desplazar, pellizcar, rueda) detiene el giro automático
+function stopSpin(){ if (controls.autoRotate){ controls.autoRotate = false; press($('#bSpin'), false); } }
+controls.addEventListener('start', () => { touching = true; clearTimeout(touchT); stopSpin(); });
+hero.addEventListener('wheel', () => { if (hero.classList.contains('exploring')) stopSpin(); }, {passive: true, capture: true});
 controls.addEventListener('end', () => { clearTimeout(touchT); touchT = setTimeout(() => { touching = false; }, 500); });
 (function loop(t){
   requestAnimationFrame(loop);
   if (!onScreen || document.hidden) return;
   if (t - lastT < 1000 / (touching ? 45 : 30) - 2) return; lastT = t;
   if (intro < 1){ intro = Math.min(1, intro + 0.018); mat.size = target * (1 - (1 - intro) ** 3); dirty = true; }
-  if (pairOn()){ pair.children.forEach((o, i) => o.rotation.y += RM ? 0.0015 : 0.007); dirty = true; }
-  else if (controls.update() || controls.autoRotate) dirty = true;
+  if (pairOn()){ dirty = false; renderPair(); return; }
+  if (controls.update() || controls.autoRotate) dirty = true;
   if (!dirty) return; dirty = false;
   sizeHandles(); renderer.render(scene, camera); placeLabels();
   const az = controls.getAzimuthalAngle(); if (Math.abs(az - lastAz) > 0.002){ lastAz = az; needle.setAttribute('transform', 'rotate(' + (az * 57.2958).toFixed(1) + ' 30 30)'); }
@@ -938,6 +998,18 @@ const parse = (buf, name) => /\.las$/i.test(name) ? parseLAS(buf) : parsePLY(buf
 
 /* nubes ya decodificadas: cambiar de iglesia no vuelve a descargar ni decodificar (setCloud mueve los puntos, por eso se usa una copia) */
 const cloudCache = new Map(), cloudWait = new Map();
+function decodeQ(bufs, ext){
+  const total = bufs.reduce((s, b) => s + b.byteLength / 9, 0), pos = new Float32Array(total * 3), rgb = new Uint8Array(total * 3);
+  const [ex, ey, ez] = ext; let o = 0;
+  for (const b of bufs){ const m = b.byteLength / 9, q = new Uint16Array(b, 0, m * 3), c = new Uint8Array(b, m * 6, m * 3);
+    for (let k = 0; k < m; k++, o++){ const x = q[k*3] / 65535 * ex, y = q[k*3+1] / 65535 * ey, z = q[k*3+2] / 65535 * ez;
+      pos[o*3] = x; pos[o*3+1] = z; pos[o*3+2] = -y; } // E57/LAS usan Z arriba
+    rgb.set(c, (o - m) * 3); }
+  return {pos, rgb};
+}
+// versión liviana de cada exterior (una muestra pareja de sus puntos) para que la portada aparezca enseguida
+function getPreview(n){ if (!n.portada) return getCloud(n, false);
+  return fetch(n.portada.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, n.portada.bytes)).then(b => decodeQ([b], n.ext)); }
 function getCloud(n, loud){
   if (cloudCache.has(n.id)) return Promise.resolve(cloudCache.get(n.id));
   if (cloudWait.has(n.id)){ if (loud) show('Cargando ' + n.nombre, 'Un momento…', {spin: true}); return cloudWait.get(n.id); }
@@ -945,54 +1017,72 @@ function getCloud(n, loud){
     let done = 0; if (loud) show('Descargando ' + n.nombre, 'Parte 0 de ' + n.files.length + '…', {spin: true});
     const bufs = await Promise.all(n.files.map((f, i) => fetch(f).then(r => { if (!r.ok) throw new Error('El servidor respondió ' + r.status + '.'); return r.blob(); }).then(b => unpng(b, n.bytes[i]))
       .then(b => { done++; if (loud) show('Descargando ' + n.nombre, 'Parte ' + done + ' de ' + n.files.length + '…', {spin: true}); return b; })));
-    const total = bufs.reduce((s, b) => s + b.byteLength / 9, 0), pos = new Float32Array(total * 3), rgb = new Uint8Array(total * 3);
-    const [ex, ey, ez] = n.ext; let o = 0;
-    for (const b of bufs){ const m = b.byteLength / 9, q = new Uint16Array(b, 0, m * 3), c = new Uint8Array(b, m * 6, m * 3);
-      for (let k = 0; k < m; k++, o++){ const x = q[k*3] / 65535 * ex, y = q[k*3+1] / 65535 * ey, z = q[k*3+2] / 65535 * ez;
-        pos[o*3] = x; pos[o*3+1] = z; pos[o*3+2] = -y; } // E57/LAS usan Z arriba
-      rgb.set(c, (o - m) * 3); }
-    const d = {pos, rgb}; cloudCache.set(n.id, d); return d; })();
+    const d = decodeQ(bufs, n.ext); cloudCache.set(n.id, d); return d; })();
   cloudWait.set(n.id, job); job.catch(() => cloudWait.delete(n.id)); return job;
 }
 /* Portada: las dos iglesias a la vez, una junto a la otra, girando cada una sobre sí misma.
    Es solo una vista de presentación: cada nube se escala a un tamaño parecido y se usa una parte pareja de sus puntos. */
+const COVER_IG = IGLESIAS.map(ig => ig.id);
 const COVER = IGLESIAS.map(ig => (NUBES.find(c => c.iglesia === ig.id && c.url === 'q16' && c.parte === 'Exterior') || {}).id).filter(Boolean);
-function ptsMat(size){ const m = new THREE.PointsMaterial({size, sizeAttenuation: true, vertexColors: true, map: mat.map, alphaTest: 0.4}); m.onBeforeCompile = mat.onBeforeCompile; return m; }
+function ptsMat(size, soft){ const m = new THREE.PointsMaterial({size, sizeAttenuation: true, vertexColors: true, map: mat.map, alphaTest: 0.4});
+  m.onBeforeCompile = sh => { mat.onBeforeCompile(sh); if (!soft) return;
+    sh.vertexShader = 'varying float vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vR = length(position.xz);');
+    sh.fragmentShader = 'varying float vR;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n float hh = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);\n if (vR > 0.6 + 0.4 * hh) discard;'); };
+  m.customProgramCacheKey = () => soft ? 'soft' : 'hard'; return m; }
 function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.classList.remove('active')); }
-async function buildPair(){
-  if (COVER.length < 2 || pair) return;
-  const ds = await Promise.all(COVER.map(id => getCloud(NUBES.find(x => x.id === id), false)));
-  const g0 = new THREE.Group(), cap = MOB ? 1.1e6 : 3e6;
+async function buildPair(ds){
+  if (COVER.length < 2) return;
+  const old = pair;
+  const g0 = new THREE.Group(), cap = MOB ? 1.2e6 : 3.2e6;
   ds.forEach((d, i) => {
-    // solo la iglesia y su entorno cercano (un círculo alrededor del centro), para que se lean bien las dos
+    // la iglesia y su entorno: un círculo alrededor del centro, con el borde que se deshace en puntos
     const n = d.pos.length / 3, want = Math.round(cap / ds.length * (i ? 0.85 : 1.15)), rb = rbox(d.pos), c = new THREE.Vector3(), sz = new THREE.Vector3();
-    rb.getCenter(c); rb.getSize(sz); const R = Math.max(sz.x, sz.z) * 0.5 * 0.5, R2 = R * R, k = 1 / R;
+    rb.getCenter(c); rb.getSize(sz); const R = Math.max(sz.x, sz.z) * 0.5 * 0.62, R2 = R * R, k = 1 / R;
     const pos = new Float32Array(want * 3), col = new Uint8Array(want * 3); let m = 0, seen = 0;
     for (let j = 0; j < n && m < want; j++){ const dx = d.pos[j*3] - c.x, dz = d.pos[j*3+2] - c.z; seen++;
       if (dx * dx + dz * dz > R2) continue;
       pos[m*3] = dx * k; pos[m*3+1] = (d.pos[j*3+1] - c.y) * k; pos[m*3+2] = dz * k; col.set(d.rgb.subarray(j*3, j*3 + 3), m*3); m++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, m * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(col.subarray(0, m * 3), 3, true));
-    // tamaño de punto: separación media de la nube, ajustada por la fracción de puntos usada
-    const sp = Math.sqrt(Math.max(sz.x * sz.z, sz.x * sz.y, sz.y * sz.z) / n) * Math.sqrt(seen / m) * 1.6 * k;
-    const o = new THREE.Points(g, ptsMat(sp)); o.position.set(i ? 1.05 : -1.05, 0, i ? 0.25 : -0.25); o.rotation.y = i ? -0.5 : 0.5; g0.add(o); });
-  pair = g0; pair.visible = false; scene.add(pair);
-  if (!hero.classList.contains('exploring')){ cv.classList.add('fade'); await new Promise(r => setTimeout(r, RM ? 0 : 450)); showPair(true); cv.classList.remove('fade'); }
+    g.computeBoundingBox();
+    const sp = Math.sqrt(Math.max(sz.x * sz.z, sz.x * sz.y, sz.y * sz.z) / n) * Math.sqrt(seen / m) * 1.5 * k;
+    const o = new THREE.Points(g, ptsMat(sp, true)); o.userData.sp = sp; o.userData.ty = (g.boundingBox.max.y + g.boundingBox.min.y) / 2 * 0.6;
+    g0.add(o); });
+  if (old){ scene.remove(old); old.children.forEach(o => { o.geometry.dispose(); o.material.dispose(); }); }
+  pair = g0; pair.visible = false; scene.add(pair); hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide();
+  if (old){ showPair(!hero.classList.contains('exploring')); return; }
+  showPair(!hero.classList.contains('exploring'));
+  requestAnimationFrame(() => document.querySelectorAll('.poster').forEach(el => el.classList.add('off')));
 }
-// distancia de cámara para que las dos iglesias quepan en el espacio libre de la portada, sea cual sea el tamaño de la ventana
-function pairCam(){
-  const w = hero.clientWidth, h = hero.clientHeight, a = w / h, tv = Math.tan(camera.fov * Math.PI / 360), th = tv * a, b = coverBand();
-  const bw = w > 760 ? 0.94 : 1.02, bh = Math.max(0.2, (b.bottom - b.top) / h * 1.08);
-  // en pantallas angostas una iglesia sobre la otra; en anchas, una al lado de la otra
-  const tall = w <= 760; if (pair) pair.children.forEach((o, i) => o.position.set(tall ? 0 : (i ? 1.05 : -1.05), tall ? (i ? -0.8 : 0.8) : 0, tall ? 0 : (i ? 0.25 : -0.25)));
-  const d = tall ? Math.max(1.25 / (th * bw), 1.75 / (tv * bh)) : Math.max(2.05 / (th * bw), 0.6 / (tv * bh));
-  const dir = new THREE.Vector3(0, 0.3, 1).normalize();
-  controls.target.set(0, -0.02, 0); camera.position.copy(dir.multiplyScalar(d)); camera.lookAt(controls.target); dirty = true; }
+/* portada dividida: cada iglesia en su mitad, con su propia cámara que la rodea despacio */
+const pcams = [new THREE.PerspectiveCamera(34, 1, 0.01, 100), new THREE.PerspectiveCamera(34, 1, 0.01, 100)];
+const pang = [0.75, -2.3]; let sCur = 0.5, sTarget = 0.5;
+function focusPane(ig){ sTarget = ig === COVER_IG[0] ? 0.6 : ig === COVER_IG[1] ? 0.4 : 0.5; hero.dataset.focus = ig || ''; dirty = true; }
+function paneRects(W, H){
+  const vert = W <= 760, hd = document.querySelector('.title .head').getBoundingClientRect(), hr = hero.getBoundingClientRect(), top = Math.max(0, hd.bottom - hr.top);
+  hero.style.setProperty('--ptop', top + 'px');
+  if (!vert){ const y0 = top * 0.75, foot = Math.min(190, H * 0.24), a = sCur * W;
+    return [[0, y0, a, H - y0 - foot], [a, y0, W - a, H - y0 - foot]]; }
+  const avail = H - top, h0 = avail * sCur, foot = 92;
+  return [[0, top, W, h0 - foot], [0, top + h0, W, avail - h0 - foot]];
+}
+function renderPair(){
+  const W = cv.clientWidth, H = cv.clientHeight; sCur += (sTarget - sCur) * 0.14; if (Math.abs(sTarget - sCur) > 0.001) dirty = true;
+  hero.style.setProperty('--s', sCur.toFixed(4));
+  const rs = paneRects(W, H); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear(); renderer.setScissorTest(true);
+  rs.forEach(([x, y, w, h], i) => {
+    if (w < 10 || h < 10) return; const o = pair.children[i], cam = pcams[i];
+    pair.children.forEach((c, j) => c.visible = j === i);
+    pang[i] += RM ? 0.0006 : 0.0035;
+    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.8 : 0.74) / Math.sin(Math.min(vf, hf)), e = 0.33;
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.updateProjectionMatrix();
+    o.material.size = o.userData.sp * (h / H);
+    const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
+}
 function showPair(on){
   if (!pair) return; on = on && !hero.classList.contains('exploring');
-  pair.visible = on; group.visible = !on; if (grid) grid.visible = !on;
-  if (on){ camera.near = 0.01; camera.far = 100; pairCam(); }
-  else { camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; }
-  frame();
+  pair.visible = on; group.visible = !on; if (grid) grid.visible = !on; hero.classList.toggle('split', on);
+  camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; camera.updateProjectionMatrix(); frame(); dirty = true;
 }
 let shownId = null;
 async function load(n){
@@ -1044,7 +1134,7 @@ $('#bSpin').addEventListener('click', e => { controls.autoRotate = !controls.aut
 $('#bGrid').addEventListener('click', e => { showGrid = !showGrid; press(e.currentTarget, showGrid); placeGrid(); });
 $('#bRot').addEventListener('click', () => { clearMeasures(); group.rotation.x -= Math.PI / 2; group.updateMatrixWorld(true); resetCut(); applyColor(); meshColor(); placeGrid(); view('reset'); });
 $('#bFull').addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : hero.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
-$('#bFile').addEventListener('click', () => $('#file').click());
+
 $('#file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
 hero.addEventListener('dragover', e => e.preventDefault());
 hero.addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
@@ -1052,14 +1142,18 @@ $('#bExit').addEventListener('click', () => explore(false));
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#howto').hidden) help(false); else if (hero.classList.contains('exploring')) explore(false); });
 $('#picks').innerHTML = IGLESIAS.map(ig => { const cs = NUBES.filter(c => c.iglesia === ig.id);
   const muestra = cs.length && cs.every(c => c.muestra);
-  return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
+  return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="wm" aria-hidden="true" style="--wl:'+ig.nombre.replace('Iglesia de ', '').length+'">'+esc(ig.nombre.replace('Iglesia de ', ''))+'</span><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
   + cs.map((c, i) => '<button type="button" class="'+(c.url ? 'on' : '')+'" data-pick="'+esc(c.id)+'">'+esc(cs.length > 1 ? c.parte + ' en 3D' : 'Ver en 3D')+'</button>').join('')
   + '<a href="#'+esc(ig.id)+'">Historia y ubicación</a></div></div>'; }).join('');
-$('#picks').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; const n = NUBES.find(x => x.id === b.dataset.pick);
+$('#picks').addEventListener('pointerover', e => { const el = e.target.closest('.pick'); if (el && e.pointerType === 'mouse') focusPane(el.dataset.ig); });
+$('#picks').addEventListener('pointerleave', () => focusPane(null));
+$('#picks').addEventListener('click', e => { let b = e.target.closest('[data-pick]');
+  if (!b && !e.target.closest('a,button')){ const el = e.target.closest('.pick'); if (el) b = el.querySelector('[data-pick]'); }
+  if (!b) return; const n = NUBES.find(x => x.id === b.dataset.pick);
   if (!n.url && !n.muestra){ toast(n.nombre + ': se agregará próximamente'); return; } explore(true); load(n); });
 let toastT = 0;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
-document.querySelector('.subnav [data-go]').addEventListener('click', () => setTimeout(() => explore(true), RM ? 0 : 500));
+document.querySelector('.subnav [data-go]').addEventListener('click', () => setTimeout(() => { explore(true); if (!points) load(NUBES.find(n => n.url === 'q16')); }, RM ? 0 : 500));
 function sheet(open){ hero.classList.toggle('open', open); $('#bPanel').setAttribute('aria-expanded', open); }
 $('#bPanel').addEventListener('click', () => sheet(!hero.classList.contains('open')));
 // en el celular el panel de ajustes tapa la iglesia: se cierra al usar uno de sus botones o al tocar el 3D
@@ -1067,7 +1161,17 @@ $('#panel').addEventListener('click', e => { if (MOB && e.target.closest('button
 cv.addEventListener('pointerdown', () => { if (hero.classList.contains('open')) sheet(false); }, true);
 cv.addEventListener('keydown', e => { if (/^r$/i.test(e.key)) view('reset'); if (/^t$/i.test(e.key)) view('top'); });
 
-resize(); load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')).then(() => setTimeout(() => buildPair().catch(() => {}), 1200));
+resize();
+// imagen fija de cada iglesia mientras llegan los puntos: la portada se ve completa desde el primer momento
+function placePosters(){ const W = cv.clientWidth, H = cv.clientHeight; paneRects(W, H).forEach(([x, y, w, h], i) => { const el = $('#pst' + i); if (el) Object.assign(el.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); }); }
+hero.classList.add('split'); placePosters(); addEventListener('resize', () => { if (!pair) placePosters(); });
+(async () => {
+  if (COVER.length < 2){ load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')); return; }
+  hero.classList.add('waiting');
+  try { await buildPair(await Promise.all(COVER.map(id => getPreview(NUBES.find(x => x.id === id))))); } catch (e) {}
+  // después, en silencio, las nubes completas: la portada gana detalle y el 3D abre al instante
+  try { const full = await Promise.all(COVER.map(id => getCloud(NUBES.find(x => x.id === id), false))); await buildPair(full); } catch (e) { hero.classList.remove('waiting'); }
+})();
 }
 </script>
 </body>
