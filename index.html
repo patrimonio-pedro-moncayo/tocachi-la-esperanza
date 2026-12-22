@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
-<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#10131a">
 <link rel="artifact-thumbnail" href="thumb.png">
@@ -283,7 +285,7 @@ footer p{margin:0 0 6px}
 .pick .wm{display:none}
 .hero.split .pick .wm{display:block;position:absolute;top:22%;left:50%;transform:translateX(-50%);font:600 clamp(120px,17vw,300px)/1 Literata,serif;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;transition:-webkit-text-stroke-color .5s}
 .hero.split[data-focus=esperanza] .pick[data-ig=esperanza] .wm,.hero.split[data-focus=tocachi] .pick[data-ig=tocachi] .wm{-webkit-text-stroke-color:rgba(255,107,115,.35)}
-.hero.split .title{padding-top:78px}
+.hero.split .title{padding-top:58px}
 .hero.split .title .head{position:relative;z-index:1}
 .hero.split .pick .wm{top:30%;-webkit-text-stroke-color:rgba(255,255,255,.07)}
 .hero.exploring .picks{visibility:hidden}
@@ -302,7 +304,7 @@ footer p{margin:0 0 6px}
 }
 .title .eyebrow,.title .hint{display:none}
 .hero.split .title .eyebrow{display:block;font:600 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff6b73;margin-bottom:10px}
-.hero.split .title h1{font-size:clamp(28px,3vw,44px)}
+.hero.split .title h1{font-size:clamp(24px,2.4vw,36px)}
 .hero.split .title p{display:none}
 .hero.split .title .hint{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:6px 14px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04)}
 .hero.split .picks::before{top:calc(var(--ptop,180px) + 12px)}
@@ -341,6 +343,8 @@ footer p{margin:0 0 6px}
 .wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.34);transition:color .45s,-webkit-text-stroke-color .45s}
 .hero[data-focus=esperanza] .wms .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms .wm[data-ig=tocachi]{color:rgba(255,107,115,.3);-webkit-text-stroke-color:rgba(255,107,115,.6)}
 @media(max-width:760px){.wms .wm{-webkit-text-stroke-width:1px}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
+@keyframes drift{from{transform:scale(1) translateX(0)}to{transform:scale(1.06) translateX(-2%)}}
+.poster{animation:drift 6s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -508,12 +512,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', portada:{file:'data/portada-esperanza.png', bytes:5400000},
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', portada:{file:'data/portada-esperanza.png', bytes:5400000}, mini:{file:'data/mini-esperanza.png', bytes:1620000},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', portada:{file:'data/portada-tocachi.png', bytes:4050000},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', portada:{file:'data/portada-tocachi.png', bytes:4050000}, mini:{file:'data/mini-tocachi.png', bytes:1350000},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -1030,8 +1034,8 @@ function decodeQ(bufs, ext){
   return {pos, rgb};
 }
 // versión liviana de cada exterior (una muestra pareja de sus puntos) para que la portada aparezca enseguida
-function getPreview(n){ if (!n.portada) return getCloud(n, false);
-  return fetch(n.portada.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, n.portada.bytes)).then(b => decodeQ([b], n.ext)); }
+function getPreview(n, k){ const f = n[k || 'portada']; if (!f) return getCloud(n, false);
+  return fetch(f.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, f.bytes)).then(b => decodeQ([b], n.ext)); }
 function getCloud(n, loud){
   if (cloudCache.has(n.id)) return Promise.resolve(cloudCache.get(n.id));
   if (cloudWait.has(n.id)){ if (loud) show('Cargando ' + n.nombre, 'Un momento…', {spin: true}); return cloudWait.get(n.id); }
@@ -1083,7 +1087,8 @@ function paneRects(W, H){
   const vert = W <= 760, hd = document.querySelector('.title .head').getBoundingClientRect(), hr = hero.getBoundingClientRect(), top = Math.max(0, hd.bottom - hr.top);
   hero.style.setProperty('--ptop', top + 'px');
   // cada mitad llega hasta abajo; la parte baja se difumina con la máscara del lienzo
-  if (!vert){ const y0 = top * 0.7, a = sCur * W;
+  if (!vert){ const wm = document.querySelector('.wms .wm'), wr = wm ? wm.getBoundingClientRect() : null;
+    const y0 = wr && wr.height ? wr.bottom - hr.top - wr.height * 0.45 : top, a = sCur * W;
     return [[0, y0, a, H - y0], [a, y0, W - a, H - y0]]; }
   const avail = H - top, h0 = avail * sCur;
   return [[0, top, W, h0], [0, top + h0, W, avail - h0]];
@@ -1096,8 +1101,9 @@ function renderPair(){
     if (w < 10 || h < 10) return; const o = pair.children[i], cam = pcams[i];
     pair.children.forEach((c, j) => c.visible = j === i);
     pang[i] += RM ? 0.0006 : 0.0035;
-    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.74 : 0.7) / Math.sin(Math.min(vf, hf)), e = 0.3;
-    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, h * (W <= 760 ? 0.1 : 0.02), w, h); cam.updateProjectionMatrix();
+    // la iglesia se encuadra en una franja apaisada pegada arriba de su mitad (en pantallas altas no queda flotando al centro)
+    cam.aspect = w / h; const hT = Math.min(h, W <= 760 ? h : w * 0.6), vf0 = cam.fov * Math.PI / 360, vf = Math.atan(Math.tan(vf0) * hT / h), hf = Math.atan(Math.tan(vf0) * cam.aspect), d = (W <= 760 ? 0.74 : 0.6) / Math.sin(Math.min(vf, hf)), e = 0.3;
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + h * (W <= 760 ? 0.1 : 0.02), w, h); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
@@ -1193,7 +1199,10 @@ hero.classList.add('split'); placePosters(); addEventListener('resize', () => { 
 (async () => {
   if (COVER.length < 2){ load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')); return; }
   hero.classList.add('waiting');
-  try { await buildPair(await Promise.all(COVER.map(id => getPreview(NUBES.find(x => x.id === id))))); } catch (e) {}
+  // tres pasos: una muestra mínima que ya gira al instante, luego una intermedia y al final las nubes completas
+  const C = COVER.map(id => NUBES.find(x => x.id === id));
+  try { await buildPair(await Promise.all(C.map(n => getPreview(n, 'mini')))); } catch (e) {}
+  try { await buildPair(await Promise.all(C.map(n => getPreview(n, 'portada')))); } catch (e) {}
   // después, en silencio, las nubes completas: la portada gana detalle y el 3D abre al instante
   try { const full = await Promise.all(COVER.map(id => getCloud(NUBES.find(x => x.id === id), false))); await buildPair(full); } catch (e) { hero.classList.remove('waiting'); }
 })();
