@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
+<link rel="preload" href="data/mini-esperanza.png" as="fetch" crossorigin>
+<link rel="preload" href="data/mini-tocachi.png" as="fetch" crossorigin>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
@@ -312,7 +314,6 @@ footer p{margin:0 0 6px}
 .credit{display:flex;align-items:baseline;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1)}.credit span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gsoft)}.credit b{font:600 22px Literata,serif;color:#fff}
 .hero.waiting::before{content:'Cargando las nubes de puntos…';position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:8px 16px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
-.poster{position:absolute;object-fit:contain;pointer-events:none;transition:opacity .6s ease;z-index:0}.hero:not(.split):not(.waiting) .poster,.poster.off{opacity:0}
 .hero.waiting::before{display:none}
 .dirpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--gline);position:relative}
 .dirpad::before{content:"";position:absolute;inset:50% auto auto 50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);pointer-events:none}
@@ -338,13 +339,11 @@ footer p{margin:0 0 6px}
 }
 /* portada: la parte baja de las nubes se desvanece hacia el fondo */
 .hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%)}
-.hero.split .poster{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 95%);mask-image:linear-gradient(180deg,#000 55%,transparent 95%)}
 /* nombres: solo contorno; al pasar el mouse, relleno rojo */
 .wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);transition:color .45s,-webkit-text-stroke-color .45s}
 .hero[data-focus=esperanza] .wms .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms .wm[data-ig=tocachi]{color:rgba(255,107,115,.3);-webkit-text-stroke-color:rgba(255,107,115,.6)}
 @media(max-width:760px){.wms .wm{-webkit-text-stroke-width:1px}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
 @keyframes drift{from{transform:scale(1) translateX(0)}to{transform:scale(1.06) translateX(-2%)}}
-.poster{animation:drift 6s ease-in-out infinite alternate}
 @media(min-width:761px){
   .hero.split{height:clamp(560px,var(--hh,100svh),100svh)}
   .hero.split .pick{justify-content:flex-start;padding-top:var(--pbot,60vh);padding-bottom:0}
@@ -357,7 +356,6 @@ footer p{margin:0 0 6px}
 <body>
 
 <section class="hero" id="hero" aria-label="Visor 3D de las iglesias">
-  <img class="poster" id="pst0" src="img/poster-esperanza.webp" alt="" aria-hidden="true" fetchpriority="high"><img class="poster" id="pst1" src="img/poster-tocachi.webp" alt="" aria-hidden="true" fetchpriority="high">
   <div class="wms" id="wms" aria-hidden="true"></div>
   <canvas id="cv" tabindex="0" aria-label="Nube de puntos en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
 
@@ -1082,7 +1080,6 @@ async function buildPair(ds){
   pair = g0; pair.visible = false; scene.add(pair); hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide();
   if (old){ showPair(!hero.classList.contains('exploring')); return; }
   showPair(!hero.classList.contains('exploring'));
-  requestAnimationFrame(() => document.querySelectorAll('.poster').forEach(el => el.classList.add('off')));
 }
 /* portada dividida: cada iglesia en su mitad, con su propia cámara que la rodea despacio */
 const pcams = [new THREE.PerspectiveCamera(34, 1, 0.01, 100), new THREE.PerspectiveCamera(34, 1, 0.01, 100)];
@@ -1201,9 +1198,7 @@ cv.addEventListener('pointerdown', () => { if (hero.classList.contains('open')) 
 cv.addEventListener('keydown', e => { if (/^r$/i.test(e.key)) view('reset'); if (/^t$/i.test(e.key)) view('top'); });
 
 resize();
-// imagen fija de cada iglesia mientras llegan los puntos: la portada se ve completa desde el primer momento
-function placePosters(){ const W = cv.clientWidth, H = cv.clientHeight; paneRects(W, H).forEach(([x, y, w, h], i) => { const el = $('#pst' + i); if (el) Object.assign(el.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'}); }); }
-hero.classList.add('split'); placePosters(); addEventListener('resize', () => { if (!pair) placePosters(); });
+hero.classList.add('split'); paneRects(cv.clientWidth, cv.clientHeight);
 (async () => {
   if (COVER.length < 2){ load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')); return; }
   hero.classList.add('waiting');
