@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
-<link rel="preload" href="data/mini-esperanza.png" as="fetch" crossorigin>
-<link rel="preload" href="data/mini-tocachi.png" as="fetch" crossorigin>
+<link rel="preload" href="data/cover-esperanza-0.png" as="fetch" crossorigin>
+<link rel="preload" href="data/cover-tocachi-0.png" as="fetch" crossorigin>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
@@ -539,12 +539,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', portada:{file:'data/portada-esperanza.png', bytes:17100000}, mini:{file:'data/mini-esperanza.png', bytes:4050000}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1,2,3,4].map(k => 'data/cover-esperanza-' + k + '.png'), n:[380000,380000,380000,380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', portada:{file:'data/portada-tocachi.png', bytes:13618692}, mini:{file:'data/mini-tocachi.png', bytes:4050000}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1,2,3].map(k => 'data/cover-tocachi-' + k + '.png'), n:[378297,378297,378297,378297]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -1060,9 +1060,13 @@ function decodeQ(bufs, ext){
     rgb.set(c, (o - m) * 3); }
   return {pos, rgb};
 }
-// versión liviana de cada exterior (una muestra pareja de sus puntos) para que la portada aparezca enseguida
-function getPreview(n, k){ const f = n[k || 'portada']; if (!f) return getCloud(n, false);
-  return fetch(f.file).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, f.bytes)).then(b => decodeQ([b], n.ext)); }
+// portada: cada exterior viene en partes pequeñas (puntos ordenados por zonas, en planos: pesan poco) que se suman a medida que llegan
+function getChunk(n, k){ const m = n.cover.n[k];
+  return fetch(n.cover.files[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, m * 9)).then(buf => {
+    const u = new Uint8Array(buf), pos = new Float32Array(m * 3), rgb = new Uint8Array(m * 3), [ex, ey, ez] = n.ext;
+    for (let j = 0; j < m; j++){ const x = (u[j] << 8 | u[3*m + j]) / 65535 * ex, y = (u[m + j] << 8 | u[4*m + j]) / 65535 * ey, z = (u[2*m + j] << 8 | u[5*m + j]) / 65535 * ez;
+      pos[j*3] = x; pos[j*3+1] = z; pos[j*3+2] = -y; rgb[j*3] = u[6*m + j]; rgb[j*3+1] = u[7*m + j]; rgb[j*3+2] = u[8*m + j]; }
+    return {pos, rgb}; }); }
 function getCloud(n, loud){
   if (cloudCache.has(n.id)) return Promise.resolve(cloudCache.get(n.id));
   if (cloudWait.has(n.id)){ if (loud) show('Cargando ' + n.nombre, 'Un momento…', {spin: true}); return cloudWait.get(n.id); }
@@ -1084,29 +1088,28 @@ function ptsMat(size, soft){ const m = new THREE.PointsMaterial({size, sizeAtten
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vR;').replace('void main() {', 'void main() {\n float hh = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));\n if (vR > 0.6 + 0.4 * hh) discard;'); };
   m.customProgramCacheKey = () => soft ? 'soft' : 'hard'; return m; }
 function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.classList.remove('active')); }
-async function buildPair(ds){
-  if (COVER.length < 2) return;
-  const old = pair;
-  const g0 = new THREE.Group(), cap = MOB ? 2e6 : 1e8; // en computadora se usan todos los puntos del círculo
-  ds.forEach((d, i) => {
-    // la iglesia y su entorno: un círculo alrededor del centro, con el borde que se deshace en puntos
-    const nb = NUBES.find(x => x.id === COVER[i]), cv0 = nb && nb.cov, n = d.pos.length / 3, want = Math.round(cap / ds.length * (i ? 0.85 : 1.15)), c = new THREE.Vector3(), sz = new THREE.Vector3();
-    let R; if (cv0){ c.fromArray(cv0.c); R = cv0.R; } else { const rb = rbox(d.pos); rb.getCenter(c); rb.getSize(sz); R = Math.max(sz.x, sz.z) * 0.5 * 0.62; }
-    const R2 = R * R, k = 1 / R;
-    const pos = new Float32Array(want * 3), col = new Uint8Array(want * 3); let m = 0, seen = 0;
-    for (let j = 0; j < n && m < want; j++){ const dx = d.pos[j*3] - c.x, dz = d.pos[j*3+2] - c.z; seen++;
-      if (dx * dx + dz * dz > R2) continue;
-      pos[m*3] = dx * k; pos[m*3+1] = (d.pos[j*3+1] - c.y) * k; pos[m*3+2] = dz * k; col.set(d.rgb.subarray(j*3, j*3 + 3), m*3); m++; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, m * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(col.subarray(0, m * 3), 3, true));
-    g.computeBoundingBox();
-    // tamaño del punto según cuántos puntos caen en el círculo: con pocos puntos, puntos más grandes
-    const sp = Math.sqrt(Math.PI * R * R / m) * 1.25 * k;
-    const o = new THREE.Points(g, ptsMat(sp, true)); o.userData.sp = sp; o.userData.ty = (g.boundingBox.max.y + g.boundingBox.min.y) / 2 * 0.6;
-    g0.add(o); });
-  if (old){ scene.remove(old); old.children.forEach(o => { o.geometry.dispose(); o.material.dispose(); }); }
-  pair = g0; pair.visible = false; scene.add(pair); hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide();
-  if (old){ showPair(!hero.classList.contains('exploring')); return; }
-  showPair(!hero.classList.contains('exploring'));
+function makePair(C){
+  const g0 = new THREE.Group();
+  C.forEach((nb, i) => { const tot = nb.cover.n.reduce((a, b) => a + b, 0);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tot * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(tot * 3), 3, true));
+    g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
+    const o = new THREE.Points(g, ptsMat(0.01, true)); o.userData.m = 0; o.userData.sp = 0.01; o.userData.ty = 0; o.frustumCulled = false; g0.add(o); });
+  pair = g0; pair.visible = false; scene.add(pair);
+}
+function addChunk(i, d){
+  // la iglesia y su entorno: un círculo alrededor del centro, con el borde que se deshace en puntos
+  const nb = NUBES.find(x => x.id === COVER[i]), o = pair.children[i], g = o.geometry, P = g.attributes.position, Cl = g.attributes.color;
+  const c = new THREE.Vector3().fromArray(nb.cov.c), R = nb.cov.R, R2 = R * R, k = 1 / R, n = d.pos.length / 3, m0 = o.userData.m;
+  let m = m0, ylo = 1e9, yhi = -1e9;
+  for (let j = 0; j < n && m < P.count; j++){ const dx = d.pos[j*3] - c.x, dz = d.pos[j*3+2] - c.z;
+    if (dx * dx + dz * dz > R2) continue; const y = (d.pos[j*3+1] - c.y) * k;
+    P.array[m*3] = dx * k; P.array[m*3+1] = y; P.array[m*3+2] = dz * k; Cl.array.set(d.rgb.subarray(j*3, j*3 + 3), m*3); m++;
+    if (!m0){ if (y < ylo) ylo = y; if (y > yhi) yhi = y; } }
+  P.updateRange = {offset: m0 * 3, count: (m - m0) * 3}; Cl.updateRange = {offset: m0 * 3, count: (m - m0) * 3}; P.needsUpdate = Cl.needsUpdate = true;
+  g.setDrawRange(0, m); o.userData.m = m;
+  if (!m0) o.userData.ty = (yhi + ylo) / 2 * 0.6;
+  // tamaño del punto según cuántos puntos hay en el círculo: con pocos puntos, puntos más grandes
+  o.userData.sp = Math.sqrt(Math.PI / m) * 1.25; dirty = true;
 }
 /* portada dividida: cada iglesia en su mitad, con su propia cámara que la rodea despacio */
 const pcams = [new THREE.PerspectiveCamera(34, 1, 0.01, 100), new THREE.PerspectiveCamera(34, 1, 0.01, 100)];
@@ -1239,11 +1242,13 @@ hero.classList.add('split'); paneRects(cv.clientWidth, cv.clientHeight);
 (async () => {
   if (COVER.length < 2){ load(NUBES.find(n => n.url && n.url !== 'demo') || NUBES.find(n => n.id === 'demo')); return; }
   hero.classList.add('waiting');
-  // tres pasos: una muestra mínima que ya gira al instante, luego una intermedia y al final las nubes completas
-  const C = COVER.map(id => NUBES.find(x => x.id === id));
-  try { await buildPair(await Promise.all(C.map(n => getPreview(n, 'mini')))); } catch (e) {}
-  try { await buildPair(await Promise.all(C.map(n => getPreview(n, 'portada')))); } catch (e) {}
-  // después, en silencio, las nubes completas: la portada gana detalle y el 3D abre al instante
+  // las dos portadas llegan por partes: la primera de cada una ya gira y las demás la van llenando
+  const C = COVER.map(id => NUBES.find(x => x.id === id)); makePair(C);
+  const lim = C.map((n, i) => MOB ? (i ? 2 : 3) : n.cover.n.length), K = Math.max(...lim); let shown = false;
+  for (let k = 0; k < K; k++){
+    await Promise.all(C.map((n, i) => k < lim[i] ? getChunk(n, k).then(d => addChunk(i, d)).catch(() => {}) : null));
+    if (!shown && pair.children.every(o => o.userData.m)){ shown = true; hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide(); showPair(!hero.classList.contains('exploring')); }
+  }
   hero.classList.remove('waiting');
   // las nubes completas se bajan en silencio para que el visor 3D abra al instante
   C.forEach(n => getCloud(n, false).catch(() => {}));
