@@ -340,7 +340,7 @@ footer p{margin:0 0 6px}
 .hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%)}
 .hero.split .poster{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 95%);mask-image:linear-gradient(180deg,#000 55%,transparent 95%)}
 /* nombres: solo contorno; al pasar el mouse, relleno rojo */
-.wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.34);transition:color .45s,-webkit-text-stroke-color .45s}
+.wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);transition:color .45s,-webkit-text-stroke-color .45s}
 .hero[data-focus=esperanza] .wms .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms .wm[data-ig=tocachi]{color:rgba(255,107,115,.3);-webkit-text-stroke-color:rgba(255,107,115,.6)}
 @media(max-width:760px){.wms .wm{-webkit-text-stroke-width:1px}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
 @keyframes drift{from{transform:scale(1) translateX(0)}to{transform:scale(1.06) translateX(-2%)}}
@@ -1088,7 +1088,7 @@ function paneRects(W, H){
   hero.style.setProperty('--ptop', top + 'px');
   // cada mitad llega hasta abajo; la parte baja se difumina con la máscara del lienzo
   if (!vert){ const wm = document.querySelector('.wms .wm'), wr = wm ? wm.getBoundingClientRect() : null;
-    const y0 = wr && wr.height ? wr.bottom - hr.top - wr.height * 0.45 : top, a = sCur * W;
+    const y0 = wr && wr.height ? wr.bottom - hr.top - wr.height * 0.95 : top, a = sCur * W;
     return [[0, y0, a, H - y0], [a, y0, W - a, H - y0]]; }
   const avail = H - top, h0 = avail * sCur;
   return [[0, top, W, h0], [0, top + h0, W, avail - h0]];
@@ -1103,7 +1103,7 @@ function renderPair(){
     pang[i] += RM ? 0.0006 : 0.0035;
     // la iglesia se encuadra en una franja apaisada pegada arriba de su mitad (en pantallas altas no queda flotando al centro)
     cam.aspect = w / h; const hT = Math.min(h, W <= 760 ? h : w * 0.6), vf0 = cam.fov * Math.PI / 360, vf = Math.atan(Math.tan(vf0) * hT / h), hf = Math.atan(Math.tan(vf0) * cam.aspect), d = (W <= 760 ? 0.74 : 0.6) / Math.sin(Math.min(vf, hf)), e = 0.3;
-    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + h * (W <= 760 ? 0.1 : 0.02), w, h); cam.updateProjectionMatrix();
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + (W <= 760 ? h * 0.2 : hT * 0.15), w, h); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
