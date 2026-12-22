@@ -339,7 +339,7 @@ footer p{margin:0 0 6px}
 .hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%)}
 /* nombres: solo contorno; al pasar el mouse, relleno rojo */
 .wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);transition:color .45s,-webkit-text-stroke-color .45s}
-@media(max-width:760px){.wms .wm{-webkit-text-stroke-width:1px}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
+@media(max-width:760px){.wms .wm{-webkit-text-stroke:1.1px rgba(255,255,255,.4)}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
 @keyframes drift{from{transform:scale(1) translateX(0)}to{transform:scale(1.06) translateX(-2%)}}
 @media(min-width:761px){
   .hero.split{max-height:none;height:100svh}
@@ -1157,8 +1157,13 @@ function renderPair(){
     pair.children.forEach((c, j) => c.visible = j === i);
     pang[i] += RM ? 0.0006 : 0.0035;
     // la iglesia se encuadra en una franja apaisada pegada arriba de su mitad (en pantallas altas no queda flotando al centro)
-    cam.aspect = w / h; const hT = Math.min(h, W <= 760 ? h : (parseFloat(hero.style.getPropertyValue('--band')) || W * 0.33)), vf0 = cam.fov * Math.PI / 360, vf = Math.atan(Math.tan(vf0) * hT / h), hf = Math.atan(Math.tan(vf0) * cam.aspect), d = (W <= 760 ? 0.56 : 0.5) / Math.sin(Math.min(vf, hf)), e = 0.3;
-    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + (W <= 760 ? h * (i ? 0.21 : 0.27) : hT * 0.15), w, h); cam.updateProjectionMatrix();
+    cam.aspect = w / h;
+    // celular: la iglesia va entre su nombre (apenas montada en la parte baja de las letras) y el texto de abajo, sin salirse de su mitad
+    let mob = null; if (W <= 760){ const ct = cv.getBoundingClientRect().top, nm = document.querySelectorAll('.wms .wm')[i], yr = document.querySelectorAll('#picks .pick .yr')[i];
+      const nr = nm && nm.getBoundingClientRect(), r0 = nr ? nr.top - ct - y + nr.height * 0.5 : h * 0.18, r1 = yr ? yr.getBoundingClientRect().top - ct - y + 40 : h * 0.8;
+      mob = [Math.max(4, r0), Math.min(h - 4, Math.max(r0 + 80, r1))]; }
+    const hT = mob ? mob[1] - mob[0] : Math.min(h, parseFloat(hero.style.getPropertyValue('--band')) || W * 0.33), vf0 = cam.fov * Math.PI / 360, vf = Math.atan(Math.tan(vf0) * hT / h), hf = Math.atan(Math.tan(vf0) * cam.aspect), d = (W <= 760 ? 0.44 : 0.5) / Math.sin(Math.min(vf, hf)), e = 0.3;
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, mob ? h / 2 - (mob[0] + mob[1]) / 2 : (h - hT) / 2 + hT * 0.15, w, h); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
