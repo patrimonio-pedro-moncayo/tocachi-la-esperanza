@@ -33,7 +33,7 @@ html{scroll-padding-top:20px;scroll-behavior:smooth}
 .hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hero canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;inset:0;width:100%;height:100%;display:block;outline:none;pointer-events:none}
 .hero.exploring canvas{pointer-events:auto;touch-action:none}
-.hero canvas{transition:opacity .45s ease}.hero canvas.fade{opacity:0}
+.hero canvas{position:absolute;z-index:1;transition:opacity .45s ease}.hero canvas.fade{opacity:0}
 .pick{transition:border-color .3s,box-shadow .3s}.pick.active{border-color:rgba(255,107,115,.75);box-shadow:0 0 0 1px rgba(255,107,115,.35)}
 /* portada: la nube gira de fondo y la página se desliza normal; el 3D se maneja solo en modo explorar */
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,11,.82) 0%,rgba(7,8,11,.35) 48%,rgba(7,8,11,0) 70%),linear-gradient(0deg,rgba(7,8,11,.85) 0%,rgba(7,8,11,0) 40%);pointer-events:none;transition:opacity .5s;z-index:1}
@@ -319,6 +319,18 @@ footer p{margin:0 0 6px}
 .hero.split .pick{container-type:inline-size}
 .hero.split .pick .wm{font-size:clamp(44px,calc(160cqw / var(--wl)),240px);letter-spacing:-.01em;transition:font-size .1s}
 @media(max-width:760px){.hero.split .pick .wm{font-size:clamp(36px,calc(160cqw / var(--wl)),110px)}}
+/* nombres grandes detrás de las nubes: los puntos pasan por delante y el nombre se lee en el espacio libre */
+.wms{position:absolute;inset:0;pointer-events:none;z-index:0;display:none}
+.hero.split .wms{display:block}
+.wms .wm{position:absolute;top:calc(var(--ptop,180px) + 1vh);font:600 clamp(44px,calc(50vw * 1.38 / var(--wl)),190px)/1 Literata,serif;color:rgba(255,255,255,.15);letter-spacing:-.01em;white-space:nowrap;text-align:center;transition:color .5s}
+.wms .wm[data-ig=esperanza]{left:0;width:calc(var(--s)*100%)}
+.wms .wm[data-ig=tocachi]{right:0;width:calc((1 - var(--s))*100%)}
+.hero[data-focus=esperanza] .wms .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms .wm[data-ig=tocachi]{color:rgba(255,107,115,.3)}
+@media(max-width:760px){
+  .wms .wm{font-size:clamp(30px,calc(100vw * 1.3 / var(--wl)),72px);left:0;right:0;width:auto}
+  .wms .wm[data-ig=esperanza]{width:auto;top:calc(var(--ptop,120px) + 4px)}
+  .wms .wm[data-ig=tocachi]{width:auto;top:calc(var(--ptop,120px) + (100% - var(--ptop,120px)) * var(--s) + 6px)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -327,6 +339,7 @@ footer p{margin:0 0 6px}
 
 <section class="hero" id="hero" aria-label="Visor 3D de las iglesias">
   <img class="poster" id="pst0" src="img/poster-esperanza.webp" alt="" aria-hidden="true" fetchpriority="high"><img class="poster" id="pst1" src="img/poster-tocachi.webp" alt="" aria-hidden="true" fetchpriority="high">
+  <div class="wms" id="wms" aria-hidden="true"></div>
   <canvas id="cv" tabindex="0" aria-label="Nube de puntos en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
 
   <div class="top">
@@ -389,7 +402,6 @@ footer p{margin:0 0 6px}
   <div id="mlabels"></div>
   <div class="hud" aria-live="polite"><span class="chip" id="hudName">Cargando…</span><span class="chip" id="hudPts"></span><span class="chip" id="hudSize"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="sample">Versión web para el navegador.</div>
   <div class="msg" id="msg"><div><div class="spin"></div><b>Preparando el visor</b>Un momento…</div></div>
 </section>
 
@@ -1033,7 +1045,7 @@ function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.
 async function buildPair(ds){
   if (COVER.length < 2) return;
   const old = pair;
-  const g0 = new THREE.Group(), cap = MOB ? 1.2e6 : 3.2e6;
+  const g0 = new THREE.Group(), cap = MOB ? 2e6 : 1e8; // en computadora se usan todos los puntos del círculo
   ds.forEach((d, i) => {
     // la iglesia y su entorno: un círculo alrededor del centro, con el borde que se deshace en puntos
     const n = d.pos.length / 3, want = Math.round(cap / ds.length * (i ? 0.85 : 1.15)), rb = rbox(d.pos), c = new THREE.Vector3(), sz = new THREE.Vector3();
@@ -1073,7 +1085,7 @@ function renderPair(){
     if (w < 10 || h < 10) return; const o = pair.children[i], cam = pcams[i];
     pair.children.forEach((c, j) => c.visible = j === i);
     pang[i] += RM ? 0.0006 : 0.0035;
-    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.8 : 0.74) / Math.sin(Math.min(vf, hf)), e = 0.33;
+    cam.aspect = w / h; const vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect), d = (W <= 760 ? 0.62 : 0.56) / Math.sin(Math.min(vf, hf)), e = 0.3;
     cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
@@ -1140,9 +1152,11 @@ hero.addEventListener('dragover', e => e.preventDefault());
 hero.addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
 $('#bExit').addEventListener('click', () => explore(false));
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#howto').hidden) help(false); else if (hero.classList.contains('exploring')) explore(false); });
+{ const short = ig => ig.nombre.replace('Iglesia de ', ''), L = Math.max(...IGLESIAS.map(x => short(x).length));
+  $('#wms').innerHTML = IGLESIAS.map(ig => '<span class="wm" data-ig="'+esc(ig.id)+'" style="--wl:'+L+'">'+esc(short(ig))+'</span>').join(''); }
 $('#picks').innerHTML = IGLESIAS.map(ig => { const cs = NUBES.filter(c => c.iglesia === ig.id);
   const muestra = cs.length && cs.every(c => c.muestra);
-  return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="wm" aria-hidden="true" style="--wl:'+ig.nombre.replace('Iglesia de ', '').length+'">'+esc(ig.nombre.replace('Iglesia de ', ''))+'</span><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
+  return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
   + cs.map((c, i) => '<button type="button" class="'+(c.url ? 'on' : '')+'" data-pick="'+esc(c.id)+'">'+esc(cs.length > 1 ? c.parte + ' en 3D' : 'Ver en 3D')+'</button>').join('')
   + '<a href="#'+esc(ig.id)+'">Historia y ubicación</a></div></div>'; }).join('');
 $('#picks').addEventListener('pointerover', e => { const el = e.target.closest('.pick'); if (el && e.pointerType === 'mouse') focusPane(el.dataset.ig); });
