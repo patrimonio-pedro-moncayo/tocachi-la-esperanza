@@ -428,7 +428,7 @@ footer p{margin:0 0 6px}
   <div class="msg" id="msg"><div><div class="spin"></div><b>Preparando el visor</b>Un momento…</div></div>
 </section>
 
-<nav class="subnav" aria-label="Secciones"><div class="scroll"><a class="cta" href="#hero" data-go>Visor 3D</a><a href="#iglesias">Las iglesias</a><a href="#tocachi">Tocachi</a><a href="#esperanza">La Esperanza</a><a href="#metodo">Cómo se hizo</a><a href="#datos">Datos</a></div></nav>
+<nav class="subnav" aria-label="Secciones"><div class="scroll"><a href="#iglesias">Las iglesias</a><a href="#metodo">Cómo se hizo</a><a href="#datos">Datos</a></div></nav>
 
 <section class="band alt" id="iglesias">
   <div class="wrap">
@@ -1195,7 +1195,7 @@ $('#picks').addEventListener('click', e => { let b = e.target.closest('[data-pic
   if (!n.url && !n.muestra){ toast(n.nombre + ': se agregará próximamente'); return; } explore(true); load(n); });
 let toastT = 0;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
-document.querySelector('.subnav [data-go]').addEventListener('click', () => setTimeout(() => { explore(true); if (!points) load(NUBES.find(n => n.url === 'q16')); }, RM ? 0 : 500));
+
 function sheet(open){ hero.classList.toggle('open', open); $('#bPanel').setAttribute('aria-expanded', open); }
 $('#bPanel').addEventListener('click', () => sheet(!hero.classList.contains('open')));
 // en el celular el panel de ajustes tapa la iglesia: se cierra al usar uno de sus botones o al tocar el 3D
