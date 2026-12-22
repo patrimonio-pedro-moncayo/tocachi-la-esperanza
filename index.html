@@ -1136,7 +1136,7 @@ function renderPair(){
     pang[i] += RM ? 0.0006 : 0.0035;
     // la iglesia se encuadra en una franja apaisada pegada arriba de su mitad (en pantallas altas no queda flotando al centro)
     cam.aspect = w / h; const hT = Math.min(h, W <= 760 ? h : (parseFloat(hero.style.getPropertyValue('--band')) || W * 0.33)), vf0 = cam.fov * Math.PI / 360, vf = Math.atan(Math.tan(vf0) * hT / h), hf = Math.atan(Math.tan(vf0) * cam.aspect), d = (W <= 760 ? 0.56 : 0.5) / Math.sin(Math.min(vf, hf)), e = 0.3;
-    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + (W <= 760 ? h * 0.04 : hT * 0.15), w, h); cam.updateProjectionMatrix();
+    cam.position.set(Math.sin(pang[i]) * Math.cos(e) * d, Math.sin(e) * d + o.userData.ty, Math.cos(pang[i]) * Math.cos(e) * d); cam.lookAt(0, o.userData.ty, 0); cam.setViewOffset(w, h, 0, (h - hT) / 2 + (W <= 760 ? h * (i ? 0.21 : 0.27) : hT * 0.15), w, h); cam.updateProjectionMatrix();
     o.material.size = o.userData.sp * (h / H);
     const yb = H - y - h; renderer.setViewport(x, yb, w, h); renderer.setScissor(x, yb, w, h); renderer.render(scene, cam); });
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); pair.children.forEach(c => c.visible = true);
