@@ -611,7 +611,7 @@ const mat = new THREE.PointsMaterial({size: 0.05, sizeAttenuation: true, vertexC
    Se pone un tope al tamaño en pantalla: de cerca los puntos se ven separados, pero el visor sigue respondiendo. */
 const ptMax = {value: 40};
 mat.onBeforeCompile = sh => { sh.uniforms.ptMax = ptMax;
-  sh.vertexShader = 'uniform float ptMax;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', 'gl_PointSize = min(gl_PointSize, ptMax);\n#include <worldpos_vertex>'); };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ptMax;').replace('#include <worldpos_vertex>', 'gl_PointSize = min(gl_PointSize, ptMax);\n#include <worldpos_vertex>'); };
 let target = 0.05, spacing = 0.05, userK = 1, intro = 1, points = null, grid = null, cur = null, mode = 'rgb', radius = 10, showGrid = true;
 const center = new THREE.Vector3();
 
@@ -1079,8 +1079,9 @@ const COVER_IG = IGLESIAS.map(ig => ig.id);
 const COVER = IGLESIAS.map(ig => (NUBES.find(c => c.iglesia === ig.id && c.url === 'q16' && c.parte === 'Exterior') || {}).id).filter(Boolean);
 function ptsMat(size, soft){ const m = new THREE.PointsMaterial({size, sizeAttenuation: true, vertexColors: true, map: mat.map, alphaTest: 0.4});
   m.onBeforeCompile = sh => { mat.onBeforeCompile(sh); if (!soft) return;
-    sh.vertexShader = 'varying float vR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vR = length(position.xz);');
-    sh.fragmentShader = 'varying float vR;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n float hh = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);\n if (vR > 0.6 + 0.4 * hh) discard;'); };
+    // las declaraciones van después de <common> (en celulares el sombreador falla si van antes de la precisión)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vR = length(position.xz);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vR;').replace('void main() {', 'void main() {\n float hh = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));\n if (vR > 0.6 + 0.4 * hh) discard;'); };
   m.customProgramCacheKey = () => soft ? 'soft' : 'hard'; return m; }
 function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.classList.remove('active')); }
 async function buildPair(ds){
@@ -1168,12 +1169,21 @@ async function load(n){
 }
 /* Los datos vienen empaquetados sin pérdida en los píxeles RGB de un PNG: se leen de vuelta como bytes */
 async function unpng(blob, n){
-  const bmp = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
-  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
-  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(bmp, 0, 0);
-  const px = x.getImageData(0, 0, c.width, c.height).data, out = new Uint8Array(n);
-  for (let i = 0, j = 0; j < n; i += 4){ out[j++] = px[i]; if (j < n) out[j++] = px[i+1]; if (j < n) out[j++] = px[i+2]; }
-  bmp.close && bmp.close(); return out.buffer;
+  // en iPhone el lienzo tiene un tope de memoria: se lee por franjas y se libera al terminar
+  let src, w, h, url = null;
+  try { src = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'}); w = src.width; h = src.height; }
+  catch (e) { url = URL.createObjectURL(blob); src = new Image(); src.src = url; await src.decode(); w = src.naturalWidth; h = src.naturalHeight; }
+  const out = new Uint8Array(n), rows = Math.max(1, Math.floor(1048576 / w));
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.min(rows, h);
+  const x = c.getContext('2d', {willReadFrequently: true});
+  let j = 0;
+  for (let y0 = 0; y0 < h && j < n; y0 += rows){
+    const hh = Math.min(rows, h - y0); x.clearRect(0, 0, w, c.height); x.drawImage(src, 0, y0, w, hh, 0, 0, w, hh);
+    const px = x.getImageData(0, 0, w, hh).data;
+    for (let i = 0; i < px.length && j < n; i += 4){ out[j++] = px[i]; if (j < n) out[j++] = px[i+1]; if (j < n) out[j++] = px[i+2]; }
+  }
+  c.width = c.height = 0; src.close && src.close(); if (url) URL.revokeObjectURL(url);
+  return out.buffer;
 }
 async function openFile(f){
   if (!f) return; cur = null; renderList(); show('Abriendo ' + f.name, 'Se procesa en tu equipo, no se sube a internet.', {spin: true});
