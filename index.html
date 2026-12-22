@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
-<link rel="preload" href="data/cover-esperanza-0.png" as="fetch" crossorigin>
-<link rel="preload" href="data/cover-tocachi-0.png" as="fetch" crossorigin>
+<script>/* lo primero que se pide: la parte liviana de cada iglesia, antes que todo lo demás */window.__s0={};['esperanza','tocachi'].forEach(function(n){var u='data/cover-'+n+'-s0.png';window.__s0[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).catch(function(){return null;});});</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
@@ -539,12 +538,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1,2,3,4].map(k => 'data/cover-esperanza-' + k + '.png'), n:[380000,380000,380000,380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:['s0','s1',1,2,3,4].map(k => 'data/cover-esperanza-' + k + '.png'), n:[95000,285000,380000,380000,380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1,2,3].map(k => 'data/cover-tocachi-' + k + '.png'), n:[378297,378297,378297,378297]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:['s0','s1',1,2,3].map(k => 'data/cover-tocachi-' + k + '.png'), n:[95000,283297,378297,378297,378297]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -1061,12 +1060,32 @@ function decodeQ(bufs, ext){
   return {pos, rgb};
 }
 // portada: cada exterior viene en partes pequeñas (puntos ordenados por zonas, en planos: pesan poco) que se suman a medida que llegan
-function getChunk(n, k){ const m = n.cover.n[k];
-  return fetch(n.cover.files[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => unpng(b, m * 9)).then(buf => {
-    const u = new Uint8Array(buf), pos = new Float32Array(m * 3), rgb = new Uint8Array(m * 3), [ex, ey, ez] = n.ext;
-    for (let j = 0; j < m; j++){ const x = (u[j] << 8 | u[3*m + j]) / 65535 * ex, y = (u[m + j] << 8 | u[4*m + j]) / 65535 * ey, z = (u[2*m + j] << 8 | u[5*m + j]) / 65535 * ez;
-      pos[j*3] = x; pos[j*3+1] = z; pos[j*3+2] = -y; rgb[j*3] = u[6*m + j]; rgb[j*3+1] = u[7*m + j]; rgb[j*3+2] = u[8*m + j]; }
-    return {pos, rgb}; }); }
+// cada parte se lee en un hilo aparte (si el navegador puede), así la portada no se traba mientras llegan las demás
+const CHW = `onmessage = async e => { const {b, m, ext, id} = e.data;
+  try { const bmp = await createImageBitmap(b, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+    const w = bmp.width, h = bmp.height, rows = Math.max(1, Math.floor(1048576 / w)), c = new OffscreenCanvas(w, Math.min(rows, h)), x = c.getContext('2d', {willReadFrequently: true});
+    const u = new Uint8Array(m * 9); let j = 0;
+    for (let y0 = 0; y0 < h && j < u.length; y0 += rows){ const hh = Math.min(rows, h - y0); x.clearRect(0, 0, w, c.height); x.drawImage(bmp, 0, y0, w, hh, 0, 0, w, hh);
+      const px = x.getImageData(0, 0, w, hh).data; for (let i = 0; i < px.length && j < u.length; i += 4){ u[j++] = px[i]; if (j < u.length) u[j++] = px[i+1]; if (j < u.length) u[j++] = px[i+2]; } }
+    bmp.close(); postMessage({id, d: planar(u, m, ext)}, []);
+  } catch (err) { postMessage({id, err: String(err)}); } };
+function planar(u, m, ext){ const pos = new Float32Array(m * 3), rgb = new Uint8Array(m * 3), ex = ext[0], ey = ext[1], ez = ext[2];
+  for (let j = 0; j < m; j++){ const x = (u[j] << 8 | u[3*m + j]) / 65535 * ex, y = (u[m + j] << 8 | u[4*m + j]) / 65535 * ey, z = (u[2*m + j] << 8 | u[5*m + j]) / 65535 * ez;
+    pos[j*3] = x; pos[j*3+1] = z; pos[j*3+2] = -y; rgb[j*3] = u[6*m + j]; rgb[j*3+1] = u[7*m + j]; rgb[j*3+2] = u[8*m + j]; }
+  return {pos, rgb}; }`;
+const planar = new Function('return ' + CHW.slice(CHW.indexOf('function planar')))();
+let chWorkers = null, chSeq = 0; const chWait = new Map();
+try { if (typeof OffscreenCanvas !== 'undefined' && new OffscreenCanvas(1, 1).getContext('2d')){
+  const url = URL.createObjectURL(new Blob([CHW], {type: 'text/javascript'}));
+  chWorkers = [0, 1].map(() => { const w = new Worker(url); w.onmessage = e => { const r = chWait.get(e.data.id); chWait.delete(e.data.id); if (r) e.data.err ? r[1](new Error(e.data.err)) : r[0](e.data.d); }; w.onerror = () => {}; return w; }); } } catch (e) { chWorkers = null; }
+function getChunk(n, k, wi){ const m = n.cover.n[k], url = new URL(n.cover.files[k], location.href).href;
+  // la descarga va por la página (aprovecha la precarga) y la lectura, por el hilo aparte
+  const pre = window.__s0 && window.__s0[n.cover.files[k]]; if (pre) delete window.__s0[n.cover.files[k]];
+  const net = () => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+  const get = pre ? pre.then(b => b || net()) : net();
+  if (chWorkers) return get.then(b => new Promise((ok, ko) => { const id = ++chSeq; chWait.set(id, [ok, ko]); chWorkers[wi % 2].postMessage({b, m, ext: n.ext, id}); })
+    .catch(() => unpng(b, m * 9).then(buf => planar(new Uint8Array(buf), m, n.ext))));
+  return get.then(b => unpng(b, m * 9)).then(buf => planar(new Uint8Array(buf), m, n.ext)); }
 function getCloud(n, loud){
   if (cloudCache.has(n.id)) return Promise.resolve(cloudCache.get(n.id));
   if (cloudWait.has(n.id)){ if (loud) show('Cargando ' + n.nombre, 'Un momento…', {spin: true}); return cloudWait.get(n.id); }
@@ -1244,11 +1263,13 @@ hero.classList.add('split'); paneRects(cv.clientWidth, cv.clientHeight);
   hero.classList.add('waiting');
   // las dos portadas llegan por partes: la primera de cada una ya gira y las demás la van llenando
   const C = COVER.map(id => NUBES.find(x => x.id === id)); makePair(C);
-  const lim = C.map((n, i) => MOB ? (i ? 2 : 3) : n.cover.n.length), K = Math.max(...lim); let shown = false;
-  for (let k = 0; k < K; k++){
-    await Promise.all(C.map((n, i) => k < lim[i] ? getChunk(n, k).then(d => addChunk(i, d)).catch(() => {}) : null));
-    if (!shown && pair.children.every(o => o.userData.m)){ shown = true; hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide(); showPair(!hero.classList.contains('exploring')); }
-  }
+  const lim = C.map((n, i) => MOB ? (i ? 3 : 4) : n.cover.n.length); let shown = false;
+  const reveal = () => { if (shown || !pair.children.every(o => o.userData.m)) return; shown = true; hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide(); showPair(!hero.classList.contains('exploring')); };
+  // primero una parte muy liviana de cada iglesia (aparecen al instante); luego todas las demás a la vez, sumándose según llegan
+  await Promise.all(C.map((n, i) => getChunk(n, 0, i).then(d => addChunk(i, d)).catch(() => {}))); reveal();
+  const rest = []; C.forEach((n, i) => { for (let k = 1; k < lim[i]; k++) rest.push([n, i, k]); });
+  rest.sort((a, b) => a[2] - b[2] || a[1] - b[1]);
+  await Promise.all(rest.map(([n, i, k]) => getChunk(n, k, i).then(d => { addChunk(i, d); reveal(); }).catch(() => {})));
   hero.classList.remove('waiting');
   // las nubes completas se bajan en silencio para que el visor 3D abra al instante
   C.forEach(n => getCloud(n, false).catch(() => {}));
