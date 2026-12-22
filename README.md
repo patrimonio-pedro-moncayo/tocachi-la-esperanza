@@ -5,7 +5,7 @@ Página web para recorrer en 3D, desde el navegador, las nubes de puntos de dos 
 - **Iglesia de Tocachi** (siglo XVI): exterior e interior.
 - **Iglesia de La Esperanza** (1923): exterior.
 
-Página publicada: https://iamalexlora.github.io/tocachi-la-esperanza/
+Página publicada: https://patrimonio-pedro-moncayo.github.io/tocachi-la-esperanza/
 
 ## Qué se puede hacer
 
