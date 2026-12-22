@@ -349,6 +349,11 @@ footer p{margin:0 0 6px}
   .hero.split .pick{justify-content:flex-start;padding-top:var(--pbot,60vh);padding-bottom:0}
   .hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 calc(var(--pbot,60vh) - 60px),transparent calc(var(--pbot,60vh) + 40px));mask-image:linear-gradient(180deg,#000 0%,#000 calc(var(--pbot,60vh) - 60px),transparent calc(var(--pbot,60vh) + 40px))}
 }
+/* al pasar el mouse, el nombre pasa de estar detrás de la nube a ponerse delante, en rojo */
+.wms.front{z-index:2}
+.wms.front .wm{color:rgba(255,107,115,.92);-webkit-text-stroke-color:transparent;opacity:0;transform:scale(.96) translateY(6px);transform-origin:50% 60%;text-shadow:0 6px 30px rgba(0,0,0,.55);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.hero[data-focus=esperanza] .wms.front .wm[data-ig=esperanza],.hero[data-focus=tocachi] .wms.front .wm[data-ig=tocachi]{opacity:1;transform:none;color:rgba(255,107,115,.92);-webkit-text-stroke-color:transparent}
+.hero.exploring .wms{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -358,6 +363,7 @@ footer p{margin:0 0 6px}
 <section class="hero" id="hero" aria-label="Visor 3D de las iglesias">
   <div class="wms" id="wms" aria-hidden="true"></div>
   <canvas id="cv" tabindex="0" aria-label="Nube de puntos en 3D. Arrastra para girar, rueda o pellizca para acercar."></canvas>
+  <div class="wms front" id="wmsf" aria-hidden="true"></div>
 
   <div class="top">
     <div class="brand"></div>
@@ -1175,7 +1181,7 @@ hero.addEventListener('drop', e => { e.preventDefault(); openFile(e.dataTransfer
 $('#bExit').addEventListener('click', () => explore(false));
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#howto').hidden) help(false); else if (hero.classList.contains('exploring')) explore(false); });
 { const short = ig => ig.nombre.replace('Iglesia de ', ''), L = Math.max(...IGLESIAS.map(x => short(x).length));
-  $('#wms').innerHTML = IGLESIAS.map(ig => '<span class="wm" data-ig="'+esc(ig.id)+'" style="--wl:'+L+'">'+esc(short(ig))+'</span>').join(''); }
+  $('#wms').innerHTML = $('#wmsf').innerHTML = IGLESIAS.map(ig => '<span class="wm" data-ig="'+esc(ig.id)+'" style="--wl:'+L+'">'+esc(short(ig))+'</span>').join(''); }
 $('#picks').innerHTML = IGLESIAS.map(ig => { const cs = NUBES.filter(c => c.iglesia === ig.id);
   const muestra = cs.length && cs.every(c => c.muestra);
   return '<div class="pick" data-ig="'+esc(ig.id)+'"><span class="yr">'+esc(ig.era)+(muestra ? '<span class="tag">Muestra</span>' : '')+'</span><b>'+esc(ig.nombre)+'</b><small>'+esc(ig.parroquia)+'</small><div class="row">'
