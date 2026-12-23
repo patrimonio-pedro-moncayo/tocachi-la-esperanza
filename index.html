@@ -356,6 +356,9 @@ footer p{margin:0 0 6px}
 .hero.waiting::before{content:'Cargando las nubes de puntos…';position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:2;font:500 13px Inter,sans-serif;color:var(--gsoft);padding:8px 16px;border:1px solid var(--gline);border-radius:999px;background:rgba(255,255,255,.04);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 .hero.waiting::before{display:none}
+.seg.duo{grid-template-columns:repeat(2,minmax(0,1fr))}#axSeg{margin-bottom:8px}.pnote{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:var(--gsoft)}
+.sbar{position:absolute;left:max(3vw,16px);bottom:24px;z-index:2;pointer-events:none;color:#e6e9ef;font:500 12px Inter,sans-serif;padding:7px 11px 9px;border-radius:12px;background:var(--glass);border:1px solid var(--gline)}.sbar[hidden]{display:none}.sbar i{display:block;height:7px;margin-top:5px;border:solid #e6e9ef;border-width:0 1.5px 1.5px;box-sizing:border-box}
+@media(max-width:760px){.sbar{bottom:auto;top:calc(78px + env(safe-area-inset-top))}.hero.open .sbar{visibility:hidden}}
 .dirpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--gline);position:relative}
 .dirpad::before{content:"";position:absolute;inset:50% auto auto 50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);pointer-events:none}
 .dirpad button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--gline);border-radius:12px;background:rgba(14,17,23,.8);color:var(--gink);font:500 11px Inter,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
@@ -469,7 +472,12 @@ body.splashing{overflow:hidden}
       </div>
       <div id="legend" hidden><div class="ramp"></div><div><span>0 m</span><span id="hi"></span></div></div>
     </div>
-    <div><h3>Ver desde</h3><div class="dirpad" id="dirSeg"><button type="button" data-d="n" class="dn" title="Ver desde el norte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg><span>Norte</span></button><button type="button" data-d="w" class="dw" title="Ver desde el oeste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg><span>Oeste</span></button><button type="button" data-d="top" class="dt" title="Ver desde arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Arriba</span></button><button type="button" data-d="e" class="de" title="Ver desde el este"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg><span>Este</span></button><button type="button" data-d="s" class="ds" title="Ver desde el sur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg><span>Sur</span></button></div></div>
+    <div><h3>Tipo de vista</h3>
+      <div class="seg duo" id="projSeg"><button type="button" data-p="persp" aria-pressed="true">Perspectiva</button><button type="button" data-p="orto" aria-pressed="false">Ortogonal</button></div>
+      <p class="pnote" id="projNote" hidden>Sin deformación, como en un plano.</p></div>
+    <div><h3>Ver desde</h3>
+      <div class="seg duo" id="axSeg"><button type="button" data-a="fach" aria-pressed="false">Fachadas</button><button type="button" data-a="norte" aria-pressed="true">Norte real</button></div>
+      <div class="dirpad" id="dirSeg"><button type="button" data-d="n" class="dn" title="Ver desde el norte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg><span>Norte</span></button><button type="button" data-d="w" class="dw" title="Ver desde el oeste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg><span>Oeste</span></button><button type="button" data-d="top" class="dt" title="Ver desde arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Arriba</span></button><button type="button" data-d="e" class="de" title="Ver desde el este"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg><span>Este</span></button><button type="button" data-d="s" class="ds" title="Ver desde el sur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg><span>Sur</span></button></div></div>
     <div id="sizeBox"><label for="size"><span>Tamaño del punto</span><span id="sizeV">2,5</span></label><input type="range" id="size" min="1" max="8" step="0.5" value="2.5"></div>
     <div class="btns">
       <button class="btn" type="button" id="bReset">Centrar</button>
@@ -497,6 +505,7 @@ body.splashing{overflow:hidden}
     <p id="mhint">Toca 2 puntos sobre la iglesia.</p>
   </div>
   <div id="mlabels"></div>
+  <div class="sbar" id="sbar" hidden><span></span><i></i></div>
   <div class="hud" aria-live="polite"><span class="chip" id="hudName">Cargando…</span><span class="chip" id="hudPts"></span><span class="chip" id="hudSize"></span></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="msg" id="msg"><div><div class="spin"></div><b>Preparando el visor</b>Un momento…</div></div>
@@ -595,17 +604,17 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-esperanza-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
+  {id:'esperanza-ext', frente:24, foco:{c:[102.87,29.00,-103.38], r:27}, iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-esperanza-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-tocachi-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
+  {id:'tocachi-ext', frente:-94, foco:{c:[82.98,23.00,-40.37], r:27}, iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-tocachi-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
          m:{nv:701613, nt:1299997, idx:6314520, files:['data/tocachi-ext-malla-m-0.png'], bytes:[21914484]}}},
-  {id:'tocachi-int', iglesia:'tocachi', parte:'Interior', nombre:'Tocachi · interior', url:'q16', descarga:'', techo:0.62,
+  {id:'tocachi-int', frente:0, iglesia:'tocachi', parte:'Interior', nombre:'Tocachi · interior', url:'q16', descarga:'', techo:0.62,
    puntos:'3.394.766', formato:'E57 original · versión web reducida', crs:'Coordenadas locales (sin georreferenciar)',
    prev:{file:'data/tocachi-int-prev.png', n:350000},
    files:['data/tocachi-int-p0-0.png', 'data/tocachi-int-p1-0.png'], bytes:[15276447, 15276447], min:[-1.959, -22.121, -1.253], ext:[14.594, 43.551, 10.087],
@@ -667,8 +676,18 @@ const mat = new THREE.PointsMaterial({size: 0.05, sizeAttenuation: true, vertexC
 /* De muy cerca cada punto llegaba a ocupar cientos de píxeles y millones de ellos encima unos de otros congelaban la tarjeta gráfica.
    Se pone un tope al tamaño en pantalla: de cerca los puntos se ven separados, pero el visor sigue respondiendo. */
 const ptMax = {value: 40};
-mat.onBeforeCompile = sh => { sh.uniforms.ptMax = ptMax;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ptMax;').replace('#include <worldpos_vertex>', 'gl_PointSize = min(gl_PointSize, ptMax);\n#include <worldpos_vertex>'); };
+mat.onBeforeCompile = sh => { sh.uniforms.ptMax = ptMax; sh.uniforms.ortoD = ortoD;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ptMax, ortoD;').replace('#include <worldpos_vertex>', 'if (ortoD > 0.0) gl_PointSize *= scale / ortoD;\n gl_PointSize = min(gl_PointSize, ptMax);\n#include <worldpos_vertex>'); };
+/* Vista ortogonal: se conserva la misma cámara (posición, centro de giro y distancia) y solo se cambia su proyección.
+   La escala es la que tendría la vista en perspectiva a la distancia del centro de giro, por eso girar, mover, acercar, medir y cortar funcionan igual. */
+let orto = false; const ortoD = {value: 0}, _upm = camera.updateProjectionMatrix;
+const halfH = () => camera.position.distanceTo(controls.target) * Math.tan(camera.fov * Math.PI / 360);
+function setOrto(){ const h = halfH(), w = h * camera.aspect; ortoD.value = camera.position.distanceTo(controls.target);
+  camera.projectionMatrix.makeOrthographic(-w, w, h, -h, -radius * 8, ortoD.value + radius * 10); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
+camera.updateProjectionMatrix = function(){ _upm.call(this); ortoD.value = 0; if (orto) setOrto(); };
+function castFrom(n){ if (!orto) return ray.setFromCamera(n, camera);
+  setOrto(); camera.updateMatrixWorld(); camera.getWorldDirection(ray.ray.direction); ray.ray.origin.set(n.x, n.y, 0).unproject(camera);
+  const t = ray.ray.origin.clone().sub(camera.position).dot(ray.ray.direction); ray.ray.origin.addScaledVector(ray.ray.direction, -t - radius * 6); }
 let target = 0.05, spacing = 0.05, userK = 1, intro = 1, points = null, grid = null, cur = null, mode = 'rgb', radius = 10, showGrid = true;
 const center = new THREE.Vector3();
 
@@ -712,6 +731,7 @@ controls.addEventListener('end', () => { clearTimeout(touchT); touchT = setTimeo
   if (pairOn()){ dirty = false; renderPair(); return; }
   if (controls.update() || controls.autoRotate) dirty = true;
   if (!dirty) return; dirty = false;
+  if (orto){ setOrto(); scaleBar(); }
   sizeHandles(); renderer.render(scene, camera); placeLabels();
   const az = controls.getAzimuthalAngle(); if (Math.abs(az - lastAz) > 0.002){ lastAz = az; needle.setAttribute('transform', 'rotate(' + (az * 57.2958).toFixed(1) + ' 30 30)'); }
 })();
@@ -738,7 +758,7 @@ $('#howtoOk').addEventListener('click', () => help(false));
 $('#bHelp').addEventListener('click', () => help(true));
 function explore(on){
   hero.classList.toggle('exploring', on); controls.enabled = on; frame(); lod(); showPair(!on); if (points && (on || !pair)) view('reset');
-  if (!on){ measureMode(false); clearMeasures(); resetCut(); $('#howto').hidden = true; hero.classList.remove('open'); $('#bPanel').setAttribute('aria-expanded', false); controls.autoRotate = !RM; press($('#bSpin'), !RM); hide(); }
+  if (!on){ setProj(false); setAxis('norte'); measureMode(false); clearMeasures(); resetCut(); $('#howto').hidden = true; hero.classList.remove('open'); $('#bPanel').setAttribute('aria-expanded', false); controls.autoRotate = !RM; press($('#bSpin'), !RM); hide(); }
   else if (!helpSeen) help(true);
   else try { cv.focus({preventScroll: true}); } catch (e) {}
 }
@@ -830,15 +850,37 @@ function hud(g, name){
   $('#hudSize').textContent = fm(s.x) + ' × ' + fm(s.z) + ' × ' + fm(s.y);
 }
 
+let axis = 'norte';
 function view(kind){ dirty = true;
-  const cover = !hero.classList.contains('exploring');
+  const cover = !hero.classList.contains('exploring'), n = NUBES.find(x => x.id === cur) || {};
+  if (orto && kind === 'reset') kind = 's';
   const d = radius * (innerWidth < 760 ? (cover ? 2.3 : 2.7) : (cover ? 1.45 : 1.9));
-  const dirs = {n: [0, 0.18, -1], s: [0, 0.18, 1], e: [1, 0.18, 0], w: [-1, 0.18, 0]};
-  if (kind === 'top') camera.position.set(0.0001, d * 1.1, 0);
-  else if (dirs[kind]) camera.position.set(...dirs[kind]).multiplyScalar(d * 0.95);
-  else camera.position.set(d * 0.66, d * 0.4, d * 0.66);
-  controls.target.copy(center); camera.lookAt(center); controls.update();
+  controls.target.copy(center);
+  if (kind === 'reset'){ camera.position.set(d * 0.66, d * 0.4, d * 0.66).add(center); camera.lookAt(center); controls.update(); return; }
+  // ángulo de cada lado: con el norte real, o siguiendo los muros de la iglesia (frente = abajo en la cruceta)
+  const fach = axis === 'fach', a0 = fach ? (n.frente || 0) * Math.PI / 180 : 0, a = a0 + {s: 0, e: 1, n: 2, w: 3, top: 0}[kind] * Math.PI / 2;
+  let dist = d * 0.95;
+  // con fachadas se encuadra la iglesia y no todo el terreno levantado
+  if ((fach || orto) && points && !group.rotation.x){
+    const pan = innerWidth > 760 ? 350 / cv.clientWidth : 0, tn = Math.tan(camera.fov * Math.PI / 360), sh = points.geometry.userData.shift; let hw, hh;
+    if (fach && n.foco){ controls.target.set(n.foco.c[0] - sh.x, n.foco.c[1] - sh.y, n.foco.c[2] - sh.z); hw = n.foco.r; hh = kind === 'top' ? hw : hw * 0.62; }
+    else { const b = new THREE.Vector3(); points.geometry.userData.rbox.getSize(b); hw = (kind === 'e' || kind === 'w' ? b.z : b.x) * 0.55; hh = (kind === 'top' ? b.z : b.y) * 0.62; }
+    dist = Math.max(hw / (camera.aspect * (1 - pan)), hh * (innerWidth > 760 ? 1.12 : 1.5)) / tn * (orto ? 1 : 1.25);
+    // el panel tapa el lado derecho: la iglesia se centra en lo que queda libre
+    if (pan){ const o = dist * tn * camera.aspect * pan; controls.target.x += Math.cos(a) * o; controls.target.z -= Math.sin(a) * o; } }
+  const e = kind === 'top' ? Math.PI / 2 - 1e-5 : orto ? 0 : 0.178;
+  camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(dist).add(controls.target);
+  camera.lookAt(controls.target); controls.update(); camera.updateProjectionMatrix();
 }
+const LADOS = {norte: {n: 'Norte', s: 'Sur', e: 'Este', w: 'Oeste'}, fach: {n: 'Atrás', s: 'Frente', e: 'Derecha', w: 'Izquierda'}};
+function setAxis(a){ axis = a; document.querySelectorAll('#axSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
+  document.querySelectorAll('#dirSeg [data-d]').forEach(b => { const t = LADOS[a][b.dataset.d]; if (t){ b.querySelector('span').textContent = t; b.title = a === 'fach' ? 'Ver lado: ' + t.toLowerCase() : 'Ver desde el ' + t.toLowerCase(); } }); }
+function setProj(o){ if (o === orto) return; orto = o; $('#projNote').hidden = !o; $('#sbar').hidden = !o;
+  document.querySelectorAll('#projSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.p === 'orto') === o));
+  camera.updateProjectionMatrix(); if (o){ stopSpin(); fly = null; setAxis('fach'); view('s'); } dirty = true; }
+// barra de escala: en ortogonal un metro mide lo mismo en toda la pantalla
+function scaleBar(){ const px = cv.clientHeight / (2 * halfH()), v = 120 / px, m = Math.pow(10, Math.floor(Math.log10(v))), t = [5, 2, 1].find(k => k * m <= v) * m;
+  $('#sbar span').textContent = t >= 1 ? t.toLocaleString('es') + ' m' : +(t * 100).toPrecision(2) + ' cm'; $('#sbar i').style.width = (t * px).toFixed(1) + 'px'; }
 function setMode(m){ mode = m; document.querySelectorAll('#colorSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); applyColor(); meshColor(); }
 
 /* ---------- modo sólido: malla generada a partir de la nube ---------- */
@@ -913,7 +955,7 @@ function finish(){
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e){
   const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-  ray.setFromCamera(ndc, camera); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
+  castFrom(ndc); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
   const target = viewMode === 'mesh' && meshObj ? meshObj : points; if (!target) return;
   hero.style.cursor = 'progress';
   setTimeout(() => { const hit = firstHit(ray.intersectObject(target, false)); hero.style.cursor = '';
@@ -934,10 +976,11 @@ let hintT = 0, pickPts = null, zAnchor = null;
    y el centro de giro se mueve con la cámara, así que nunca se queda trabado. */
 function anchorAt(x, y){
   const r = cv.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1);
-  ray.setFromCamera(ndc, camera);
+  castFrom(ndc);
   if (pickPts){ ray.params.Points.threshold = Math.max(pickPts.userData.th, 0.02);
     pickPts.matrixWorld.copy(points.matrixWorld); const h = firstHit(ray.intersectObject(pickPts, false)); if (h) return h.point; }
   // sin superficie bajo el cursor: un punto sobre el rayo a la profundidad del centro de giro
+  if (orto) return ray.ray.at(controls.target.clone().sub(ray.ray.origin).dot(ray.ray.direction), new THREE.Vector3());
   const d = camera.position.distanceTo(controls.target); return ray.ray.at(d, new THREE.Vector3());
 }
 hero.addEventListener('wheel', e => {
@@ -949,7 +992,7 @@ hero.addEventListener('wheel', e => {
   zAnchor.t = now;
   const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
   let s = Math.exp(Math.max(-250, Math.min(250, dy)) * 0.0018), A = zAnchor.p;
-  const dA = camera.position.distanceTo(A), dmin = Math.max(0.08, spacing * 2);
+  const dA = camera.position.distanceTo(orto ? controls.target : A), dmin = Math.max(0.08, spacing * 2);
   if (s < 1 && dA * s < dmin) s = Math.min(1, dmin / dA);
   if (s > 1 && camera.position.distanceTo(controls.target) * s > controls.maxDistance) s = Math.max(1, controls.maxDistance / camera.position.distanceTo(controls.target));
   if (s === 1) return;
@@ -1003,8 +1046,8 @@ function cutMode(on){ if (on && measuring) measureMode(false); cutting = on; if 
   if (on){ controls.autoRotate = false; press($('#bSpin'), false); } applyCut(); }
 const _h = new THREE.Vector3();
 function sizeHandles(){ if (!cutting) return; const k = MOB ? 0.02 : 0.014, f = Math.tan(camera.fov * Math.PI / 360) * 2;
-  handles.forEach((h, i) => { const s = camera.position.distanceTo(h.position) * f * k; h.scale.setScalar(s); h.material.color.setHex(i === (cDrag ? cDrag.i : cHover) ? 0xffffff : 0xd8323c); }); }
-function rayFrom(e){ const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); }
+  handles.forEach((h, i) => { const s = camera.position.distanceTo(orto ? controls.target : h.position) * f * k; h.scale.setScalar(s); h.material.color.setHex(i === (cDrag ? cDrag.i : cHover) ? 0xffffff : 0xd8323c); }); }
+function rayFrom(e){ const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); castFrom(ndc); }
 function handleAt(e){ rayFrom(e); sizeHandles(); const hit = ray.intersectObjects(handles, false)[0]; return hit ? handles.indexOf(hit.object) : -1; }
 // parámetro t del punto del eje (p0 + d·t) más cercano al rayo del mouse
 function axisT(p0, d){ const o = ray.ray.origin, u = ray.ray.direction, w = p0.clone().sub(o), b = d.dot(u), den = 1 - b * b;
@@ -1035,7 +1078,7 @@ let fly = null;
   controls.target.lerpVectors(fly.t1, fly.t2, e); camera.position.lerpVectors(fly.p1, fly.p2, e); dirty = true; if (k >= 1) fly = null; })();
 function focusAt(ev){
   const r = cv.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
-  ray.setFromCamera(ndc, camera); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
+  castFrom(ndc); ray.params.Points.threshold = Math.max(spacing * 1.5, 0.02);
   const target = viewMode === 'mesh' && meshObj ? meshObj : points; if (!target) return;
   const hit = firstHit(ray.intersectObject(target, false)); if (!hit) return;
   controls.autoRotate = false; press($('#bSpin'), false);
@@ -1053,7 +1096,7 @@ cv.addEventListener('pointerup', e => { if (!measuring || !downAt || !e.isPrimar
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), dt = performance.now() - downAt.t; downAt = null;
   if (moved < 6 && dt < 600) pick(e); });
 $('#bMeasure').addEventListener('click', () => measureMode(!measuring));
-$('.mtools').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'clear') clearMeasures(); else setTool(b.dataset.t); });
+$('#mbar .mtools').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; if (b.dataset.t === 'clear'){ clearMeasures(); setTool(tool); } else setTool(b.dataset.t); });
 
 let modeBefore = null; // el sólido usa color neutro; al volver a los puntos se recupera el color que había
 async function setView(v){
@@ -1331,6 +1374,8 @@ $('#colorSeg').addEventListener('click', e => { const b = e.target.closest('butt
 $('#size').addEventListener('input', e => { userK = +e.target.value / 2.5; intro = 1; lod(); $('#sizeV').textContent = (+e.target.value).toLocaleString('es'); });
 $('#bReset').addEventListener('click', () => view('reset'));
 $('#dirSeg').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; controls.autoRotate = false; press($('#bSpin'), false); fly = null; view(b.dataset.d); });
+$('#projSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setProj(b.dataset.p === 'orto'); });
+$('#axSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setAxis(b.dataset.a); });
 $('#bSpin').addEventListener('click', e => { controls.autoRotate = !controls.autoRotate; press(e.currentTarget, controls.autoRotate); });
 $('#bGrid').addEventListener('click', e => { showGrid = !showGrid; press(e.currentTarget, showGrid); placeGrid(); });
 $('#bRot').addEventListener('click', () => { clearMeasures(); group.rotation.x -= Math.PI / 2; group.updateMatrixWorld(true); resetCut(); applyColor(); meshColor(); placeGrid(); view('reset'); });
