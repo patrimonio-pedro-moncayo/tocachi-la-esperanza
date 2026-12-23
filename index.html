@@ -1228,7 +1228,7 @@ function renderPair(){
 function showPair(on){
   if (!pair) return; on = on && !hero.classList.contains('exploring');
   pair.visible = on; group.visible = !on; if (grid) grid.visible = !on; hero.classList.toggle('split', on);
-  if (on) vid.play().catch(() => {}); else vid.pause();
+  if (on) vid.play().catch(() => {}); else { vid.pause(); renderer.setScissorTest(false); renderer.clear(); } // al entrar al visor no queda la portada de fondo
   camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; camera.updateProjectionMatrix(); frame(); dirty = true;
 }
 let shownId = null, loadingNow = 0;
