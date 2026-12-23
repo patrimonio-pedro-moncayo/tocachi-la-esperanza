@@ -380,7 +380,7 @@ footer p{margin:0 0 6px}
 /* portada: la parte baja de las nubes se desvanece hacia el fondo */
 .hero.split canvas{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 92%)}
 /* nombres: solo contorno; al pasar el mouse, relleno rojo */
-.wms .wm{top:calc(var(--ptop,180px) + 1.5vh);color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);transition:color .45s,-webkit-text-stroke-color .45s}
+.wms .wm{top:calc(var(--ptop,180px) + 1.5vh + var(--ny,0px));color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);transition:color .45s,-webkit-text-stroke-color .45s}
 @media(max-width:760px){.wms .wm{-webkit-text-stroke:1.1px rgba(255,255,255,.4)}.wms .wm[data-ig=esperanza]{top:calc(var(--ptop,120px) + 10px)}}
 @keyframes drift{from{transform:scale(1) translateX(0)}to{transform:scale(1.06) translateX(-2%)}}
 @media(min-width:761px){
@@ -1221,10 +1221,12 @@ function paneRects(W, H){
   hero.style.setProperty('--ptop', top + 'px');
   // cada mitad llega hasta abajo; la parte baja se difumina con la máscara del lienzo
   if (!vert){ const wm = document.querySelector('.wms .wm'), wr = wm ? wm.getBoundingClientRect() : null;
-    const y0 = wr && wr.height ? wr.bottom - hr.top - wr.height * 0.95 : top, a = sCur * W;
-    // el texto de cada iglesia va justo debajo de su nube y la portada se acorta a lo necesario (sin espacio sobrante)
-    // portada a pantalla completa: la franja de cada iglesia crece hasta dejar sitio al texto de abajo
-    const band = Math.max(W * 0.5 * 0.5, Math.min(W * 0.5 * 0.9, H - y0 - 250)), pbot = Math.round(y0 + band * 0.86);
+    const ny0 = parseFloat(hero.style.getPropertyValue('--ny')) || 0, base = wr && wr.height ? wr.bottom - hr.top - wr.height * 0.95 - ny0 : top, a = sCur * W;
+    // el texto de cada iglesia se apoya abajo, justo encima de "Desliza para ver más", y la nube usa todo el alto que queda entre el nombre y ese texto
+    let ih = 0; document.querySelectorAll('#picks .pick').forEach(k => { const f = k.querySelector('.yr'), l = k.lastElementChild; if (f && l) ih = Math.max(ih, l.getBoundingClientRect().bottom - f.getBoundingClientRect().top); });
+    const cue = document.querySelector('.hero .cue'), cr = cue && cue.getBoundingClientRect(), end = cr && cr.height ? cr.top - hr.top - Math.min(34, H * 0.035) : H - 40, pbot = Math.round(end - (ih || 160));
+    const room = (pbot - base) / 0.86, band = Math.max(W * 0.2, Math.min(room, W * 0.3)), ny = Math.round(Math.max(0, (pbot - base - band * 0.86) * 0.55)), y0 = base + ny;
+    hero.style.setProperty('--ny', ny + 'px');
     hero.style.setProperty('--pbot', pbot + 'px'); hero.style.setProperty('--band', band + 'px');
     return [[0, y0, a, H - y0], [a, y0, W - a, H - y0]]; }
   const avail = H - top, h0 = avail * sCur;
