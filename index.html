@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
-<script>/* lo primero que se pide: la imagen inicial y el video de la portada */
-(function(){var t=innerWidth<761?'m':'hd',i=new Image(),v=document.createElement('video');i.src='video/portada-'+t+'.webp';
-v.muted=v.defaultMuted=true;v.loop=true;v.playsInline=true;['muted','loop','playsinline','disableremoteplayback'].forEach(function(a){v.setAttribute(a,'')});v.preload='auto';/* HEVC (Safari, iPhone y otros) pesa menos con más nitidez; si no se puede, H.264 */var h=v.canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"')==='probably'||(/^((?!chrome|android).)*safari/i.test(navigator.userAgent)&&v.canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"')),b='video/portada';v.onerror=function(){if(h){h=0;v.src=b+'.mp4';v.play().catch(function(){});}};v.src=b+(h?'-h.mp4':'.mp4');window.__cover={img:i,vid:v};})();</script>
+<script>/* lo primero que se pide: el primer cuadro y la primera parte de cada nube de la portada */
+(function(){var i=new Image(),f={};i.src='video/portada-'+(innerWidth<761?'m':'hd')+'.webp';['esperanza','tocachi'].forEach(function(n){var u='data/cover-'+n+'-p0.png';f[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).catch(function(){return null})});window.__cover={img:i,f:f};})();</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
@@ -391,8 +390,7 @@ footer p{margin:0 0 6px}
 }
 /* al pasar el mouse, el nombre pasa de estar detrás de la nube a ponerse delante, en rojo */
 .wms.front{z-index:2}
-/* el video de la portada se dibuja en el lienzo; el elemento queda oculto pero activo */
-.vsrc{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0}
+
 .hero.exploring .wms{display:none}
 /* nombre al frente: al entrar aparece y se rellena de rojo; al salir primero pierde el relleno
    y vuelve a ser contorno (igual al de atrás), y recién entonces desaparece, sin saltos */
@@ -595,12 +593,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1].map(k => 'data/cover-esperanza-d' + k + '.png'), n:[380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-esperanza-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1].map(k => 'data/cover-tocachi-d' + k + '.png'), n:[380000,377730]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:[0,1,2].map(k => 'data/cover-tocachi-p' + k + '.png'), n:[300000,500000,600000]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -1155,7 +1153,8 @@ try { if (typeof OffscreenCanvas !== 'undefined' && new OffscreenCanvas(1, 1).ge
 function getChunk(n, k, wi){ const m = n.cover.n[k], url = new URL(n.cover.files[k], location.href).href;
   // la descarga va por la página (aprovecha la precarga) y la lectura, por el hilo aparte
   const net = () => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
-  const get = net();
+  const f0 = n.cover.files[k], pre = window.__cover.f[f0]; delete window.__cover.f[f0];
+  const get = pre ? pre.then(b => b || net()) : net();
   // si el hilo aparte no responde (algunos Safari), se lee en la página
   return get.then(b => inWorker(b, m, n.ext, wi, false, 5000).catch(() => unpng(b, m * 9).then(buf => planar(new Uint8Array(buf), m, n.ext)))); }
 function inWorker(b, m, ext, wi, q16, ms){ return new Promise((ok, ko) => { if (!chWorkers) return ko(new Error('hilo')); const id = ++chSeq; chWait.set(id, [ok, ko]); chWorkers[wi % 2].postMessage({b, m, ext, id, q16});
@@ -1181,28 +1180,34 @@ const COVER = IGLESIAS.map(ig => (NUBES.find(c => c.iglesia === ig.id && c.url =
 function markPick(){ document.querySelectorAll('#picks .pick').forEach(el => el.classList.remove('active')); }
 // las partes de la portada se guardan tal cual: al abrir el visor se muestran al instante mientras llega la nube completa
 const coverRaw = {};
-/* Portada: un solo video con las dos iglesias (arriba el color, abajo su silueta) grabado de las nubes completas.
-   La silueta hace que la iglesia sea opaca y tape de verdad el nombre que tiene detrás. Antes del video se dibuja su primer cuadro. */
-const vid = window.__cover.vid, V = {W: 1152, H: 704, cy: 240, vh: 800};
+/* Portada: mientras llega la primera parte de las nubes se ve un cuadro fijo, igual al ángulo en que empieza a girar (arriba el color, abajo su silueta). */
+const V = {W: 1152, H: 704, cy: 240, vh: 800};
 const vMat = new THREE.ShaderMaterial({depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   uniforms: {t: {value: null}, r: {value: new THREE.Vector4()}, sd: {value: 0}},
   vertexShader: 'uniform vec4 r; varying vec2 u; void main(){ u = uv; gl_Position = vec4(r.xy + r.zw * uv, 0.0, 1.0); }',
   fragmentShader: 'uniform sampler2D t; uniform float sd; varying vec2 u; void main(){ float x = (clamp(u.x, 0.003, 0.997) + sd) * 0.5; vec3 c = texture2D(t, vec2(x, (1.0 + 2.0 * clamp(u.y, 0.003, 0.997)) / 3.0)).rgb; float a = smoothstep(0.06, 0.94, texture2D(t, vec2(x, clamp(u.y, 0.006, 0.994) / 3.0)).g); gl_FragColor = vec4(min(c, vec3(a)), a); }'});
-/* En computadora, cuando ya bajaron las nubes completas, la portada pasa del video a los puntos reales en 3D, desde el mismo ángulo: máxima nitidez.
-   Usa la misma cámara y el mismo borde difuminado del video, por eso el cambio no se nota. */
-let live = null, liveA = 0, liveT = 0, liveN = 0, liveSum = 0;
-const LV = {fo: 400 / Math.tan(17 * Math.PI / 180), d: 0.72 / Math.sin(17 * Math.PI / 180), r: [0.00175, 0.0022], off: [0, 510 / 600]};
-function liveCloud(n, i){
-  const src = cloudCache.get(n.id), p = src.pos, N = p.length / 3, [cx, cy, cz] = n.cov.c, k = 1 / n.cov.R, P = new Float32Array(N * 3), Cc = new Uint8Array(N * 3); let m = 0, lo = 1e9, hi = -1e9;
-  for (let j = 0; j < N; j++){ const x = (p[j*3] - cx) * k, z = (p[j*3+2] - cz) * k; if (x * x + z * z >= 1) continue; const y = (p[j*3+1] - cy) * k;
-    P[m*3] = x; P[m*3+1] = y; P[m*3+2] = z; Cc[m*3] = src.rgb[j*3]; Cc[m*3+1] = src.rgb[j*3+1]; Cc[m*3+2] = src.rgb[j*3+2]; if (y < lo) lo = y; if (y > hi) hi = y; m++; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, m * 3), 3)); g.setAttribute('col', new THREE.BufferAttribute(Cc.slice(0, m * 3), 3, true));
-  const mt = new THREE.ShaderMaterial({blending: THREE.NoBlending, uniforms: {a: {value: 0}, ty: {value: (lo + hi) / 2 * 0.6}, b: {value: new THREE.Vector4()}, wh: {value: new THREE.Vector2()}, pr: {value: 1}, R: {value: LV.r[i]}},
+/* La portada es la nube real en 3D. Empieza a girar con la primera parte y se va afinando con las demás; en computadora termina con todos los puntos.
+   Mientras menos puntos hay, más grande es cada uno: la iglesia siempre se ve llena. El giro no depende de ningún video. */
+let live = null, liveA = 0, liveT = 0, liveN = 0, liveSum = 0, liveK = 1;
+const LV = {fo: 400 / Math.tan(17 * Math.PI / 180), d: 0.72 / Math.sin(17 * Math.PI / 180), r: [0.00175, 0.0022], n: [2807456, 1513184], ty: [0.04324, 0.04427], off: [0, 510 / 600]};
+function liveMake(i, cap){
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 3), 3)); g.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(cap * 3), 3, true)); g.setDrawRange(0, 0);
+  const mt = new THREE.ShaderMaterial({blending: THREE.NoBlending, uniforms: {a: {value: 0}, ty: {value: LV.ty[i]}, b: {value: new THREE.Vector4()}, wh: {value: new THREE.Vector2()}, pr: {value: 1}, R: {value: LV.r[i]}},
     vertexShader: 'attribute vec3 col; uniform float a, ty, pr, R; uniform vec4 b; uniform vec2 wh; varying vec4 vc; void main(){ float r = length(position.xz), t = clamp((1.0 - r) / 0.09, 0.0, 1.0); t = t * t * (3.0 - 2.0 * t); vc = vec4(col * t, t); float sa = sin(a), ca = cos(a), y = position.y - ty, q = position.x * sa + position.z * ca, X = position.x * ca - position.z * sa, Y = y * cos(0.3) - q * sin(0.3), D = b.w - (y * sin(0.3) + q * cos(0.3)); vec2 s = b.xy + vec2(X, -Y) * b.z / D; gl_Position = vec4((s.x / wh.x * 2.0 - 1.0) * D, (1.0 - s.y / wh.y * 2.0) * D, ((D - 0.8) / 4.0 * 2.0 - 1.0) * D, D); gl_PointSize = max(1.6, 2.0 * R * b.z / D * pr); if (t < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }',
     fragmentShader: 'varying vec4 vc; void main(){ vec2 p = gl_PointCoord - 0.5; if (dot(p, p) > 0.27) discard; gl_FragColor = vc; }'});
-  const o = new THREE.Points(g, mt), sc = new THREE.Scene(); o.frustumCulled = false; sc.add(o); return {sc, u: mt.uniforms, g, mt};
+  const o = new THREE.Points(g, mt), sc = new THREE.Scene(); o.frustumCulled = false; sc.add(o); return {sc, u: mt.uniforms, g, mt, m: 0, i};
 }
-function liveOff(){ if (!live) return; live.forEach(l => { l.g.dispose(); l.mt.dispose(); }); live = null; if (vid.duration) vid.currentTime = (liveA % 1) * vid.duration; if (pairOn()) vid.play().catch(() => {}); }
+function liveAdd(l, n, d){
+  const p = d.pos, N = p.length / 3, [cx, cy, cz] = n.cov.c, k = 1 / n.cov.R, P = l.g.attributes.position, C = l.g.attributes.col, m0 = l.m; let m = m0;
+  // vienen ordenados por zonas: se mezclan, para que dibujar menos puntos no borre partes de la iglesia
+  let step = 7919; while (N % step === 0) step += 2;
+  for (let t = 0, j = 0; t < N && m < P.count; t++, j = (j + step) % N){ const x = (p[j*3] - cx) * k, z = (p[j*3+2] - cz) * k; if (x * x + z * z >= 1) continue;
+    P.array[m*3] = x; P.array[m*3+1] = (p[j*3+1] - cy) * k; P.array[m*3+2] = z; C.array[m*3] = d.rgb[j*3]; C.array[m*3+1] = d.rgb[j*3+1]; C.array[m*3+2] = d.rgb[j*3+2]; m++; }
+  for (const A of [P, C]){ A.updateRange = {offset: m0 * 3, count: (m - m0) * 3}; A.needsUpdate = true; }
+  l.m = m; liveSize(l);
+}
+function liveSize(l){ const m = Math.max(1, Math.floor(l.m * liveK)); l.g.setDrawRange(0, m); l.u.R.value = LV.r[l.i] * Math.min(3.2, Math.sqrt(LV.n[l.i] / m)); dirty = true; }
+
 const vScene = new THREE.Scene(), vCam = new THREE.Camera(); { const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), vMat); q.frustumCulled = false; vScene.add(q); }
 function vTex(T, src){ const t = new T(src); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; }
 function keepRaw(n, d){ if (!cloudCache.has(n.id)) (coverRaw[n.id] = coverRaw[n.id] || []).push(d); }
@@ -1228,9 +1233,9 @@ function paneRects(W, H){
 function renderPair(){
   const W = cv.clientWidth, H = cv.clientHeight; sCur += (sTarget - sCur) * 0.14; if (Math.abs(sTarget - sCur) > 0.001) dirty = true;
   hero.style.setProperty('--s', sCur.toFixed(4));
-  if (live){ // giro propio, al ritmo del video; si el equipo no da abasto, se vuelve al video
-    const now = performance.now(), dt = now - liveT; liveT = now; if (dt < 250) liveA += dt / 20000;
-    if (!window.__sinGuardia && liveN < 90 && dt < 5000 && ++liveN > 4){ liveSum += dt; if (liveSum > 1500 && liveSum / (liveN - 4) > 60) liveOff(); } }
+  if (live){ // si el equipo no da abasto se dibujan menos puntos, más grandes; nunca se deja de girar
+    const now = performance.now(), dt = now - liveT; liveT = now; liveA += Math.min(dt, 250) / 20000;
+    if (dt < 5000 && ++liveN > 3){ liveSum += dt; if (liveSum > 1200){ if (liveSum / (liveN - 3) > 60 && liveK > 0.15){ liveK *= 0.6; live.forEach(liveSize); } liveN = liveSum = 0; } } }
   const rs = paneRects(W, H); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear(); renderer.setScissorTest(true);
   rs.forEach(([x, y, w, h], i) => {
     if (w < 10 || h < 10) return; const cam = pcams[i];
@@ -1253,8 +1258,8 @@ function renderPair(){
 function showPair(on){
   if (!pair) return; on = on && !hero.classList.contains('exploring');
   pair.visible = on; group.visible = !on; if (grid) grid.visible = !on; hero.classList.toggle('split', on);
-  renderer.setPixelRatio(on ? Math.min(devicePixelRatio, MOB ? 3 : 2) : PR);
-  if (on){ if (!live) vid.play().catch(() => {}); } else { vid.pause(); renderer.setScissorTest(false); renderer.clear(); } // al entrar al visor no queda la portada de fondo
+  renderer.setPixelRatio(on ? Math.min(devicePixelRatio, 2) : PR);
+  liveN = liveSum = 0; if (!on){ renderer.setScissorTest(false); renderer.clear(); } // al entrar al visor no queda la portada de fondo
   camera.near = Math.max(0.01, radius / 4000); camera.far = radius * 200; camera.updateProjectionMatrix(); frame(); dirty = true;
 }
 let shownId = null, loadingNow = 0;
@@ -1362,30 +1367,25 @@ hero.classList.add('split'); paneRects(cv.clientWidth, cv.clientHeight);
   const C = COVER.map(id => NUBES.find(x => x.id === id)), wait = ms => new Promise(r => setTimeout(r, ms));
   const bar = v => { const b = document.getElementById('splashBar'); if (b) b.style.width = v + '%'; };
   pair = new THREE.Group(); pair.visible = false; hide();
-  vid.className = 'vsrc'; vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1; hero.appendChild(vid);
   const img = window.__cover.img; bar(35);
-  let vt = null; const playing = new Promise(r => { const go = () => { if (vid.currentTime > 0 && vid.readyState >= 2 && !vt){ vt = vTex(THREE.VideoTexture, vid); vMat.uniforms.t.value = vt; dirty = true; r(true); } };
-    vid.addEventListener('timeupdate', go); vid.addEventListener('playing', () => setTimeout(go, 60)); });
-  const still = img.decode().then(() => { if (!vt){ const t = vTex(THREE.Texture, img); t.needsUpdate = true; vMat.uniforms.t.value = t; } }).catch(() => playing);
-  const play = () => { if (!live && !hero.classList.contains('exploring') && !document.hidden) vid.play().catch(() => {}); };
-  play(); document.addEventListener('visibilitychange', play);
-  // con ahorro de batería el teléfono no deja arrancar el video solo: empieza al primer toque
-  addEventListener('touchend', () => { if (vid.paused) play(); }, {passive: true});
-  await Promise.race([still, wait(8000)]); bar(75);
+  const still = img.decode().then(() => { const t = vTex(THREE.Texture, img); t.needsUpdate = true; vMat.uniforms.t.value = t; }).catch(() => {});
+  const L = C.map((n, i) => liveMake(i, n.cover.n.reduce((a, b) => a + b, 0)));
+  const part = k => Promise.all(C.map(async (n, i) => { for (let t = 0; ; t++) try { const d = await getChunk(n, k, i); keepRaw(n, d); liveAdd(L[i], n, d); return; } catch (e) { if (t > 3) throw e; await wait(1500 * (t + 1)); } }));
+  const first = part(0).then(() => { liveT = performance.now(); live = L; dirty = true; });
+  await Promise.race([Promise.all([still, wait(50)]), first, wait(8000)]); bar(75);
   if (!hero.classList.contains('exploring')) showPair(true);
-  // se abre ya girando; si el video tarda, se abre con su primer cuadro
-  await Promise.race([playing, wait(1500)]); bar(100);
+  // se abre ya girando; con internet lento, se abre con el primer cuadro y empieza a girar apenas llega la primera parte
+  await Promise.race([first.catch(() => {}), wait(2500)]); bar(100);
   const sp = document.getElementById('splash'); if (sp) sp.classList.add('out'); document.body.classList.remove('splashing'); dirty = true;
-  // vista previa de cada nube, en silencio y después del video, para que el visor 3D abra enseguida
-  await Promise.race([playing, wait(6000)]);
-  const lim = C.map((n, i) => 2);
-  for (let k = 0; k < Math.max(...lim); k++) await Promise.all(C.map((n, i) => k < lim[i] ? getChunk(n, k, i).then(d => keepRaw(n, d)).catch(() => {}) : null));
+  await first; await part(1).catch(() => {}); await part(2).catch(() => {});
   // en computadora se adelantan también las nubes completas; en celular solo al abrir cada una, para no gastar datos ni memoria
   const red = navigator.connection || {}; if (MOB || red.saveData || /2g|3g/.test(red.effectiveType || '')) return;
   for (const n of [...C, ...NUBES.filter(n => n.url === 'q16' && !COVER.includes(n.id))]){ while (loadingNow) await wait(500); await getCloud(n, false).then(() => { if (cur !== n.id) delete coverRaw[n.id]; }).catch(() => {});
-    if (n === C[1] && !live && C.every(c => cloudCache.has(c.id))){ while (hero.classList.contains('exploring')) await wait(500);
-      const L = []; for (let i = 0; i < 2; i++){ L.push(liveCloud(C[i], i)); await wait(60); }
-      liveA = vid.duration ? vid.currentTime / vid.duration : 0; liveT = performance.now(); liveN = liveSum = 0; live = L; vid.pause(); } }
+    const i = C.indexOf(n); if (i < 0 || !cloudCache.has(n.id) || liveK < 1) continue; while (hero.classList.contains('exploring')) await wait(500);
+    // la nube completa reemplaza a la liviana, en el mismo ángulo
+    const f = liveMake(i, LV.n[i] + 64), src = cloudCache.get(n.id), st = 400000 * 3; for (let o = 0; o < src.pos.length; o += st){ liveAdd(f, n, {pos: src.pos.subarray(o, o + st), rgb: src.rgb.subarray(o, o + st)}); await wait(16); }
+    f.g.attributes.position.updateRange = {offset: 0, count: -1}; f.g.attributes.col.updateRange = {offset: 0, count: -1};
+    const old = live[i]; live[i] = f; dirty = true; old.g.dispose(); old.mt.dispose(); }
 })();
 }
 </script>
