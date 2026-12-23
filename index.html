@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tocachi y La Esperanza en 3D</title>
-<script>/* lo primero que se pide: la parte liviana de cada iglesia, antes que todo lo demás */window.__s0={};['esperanza','tocachi'].forEach(function(n){var u='data/cover-'+n+'-s0.png';window.__s0[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).catch(function(){return null;});});</script>
+<script>/* lo primero que se pide: la parte liviana de cada iglesia, antes que todo lo demás */window.__s0={};['esperanza','tocachi'].forEach(function(n){var u='data/cover-'+n+'-a.png';window.__s0[u]=fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob();}).catch(function(){return null;});});</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
@@ -13,8 +13,6 @@
 <meta name="theme-color" content="#10131a">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preload" href="vendor/three.min.js" as="script">
-<link rel="preload" href="fonts/literata-1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-0.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* letras alojadas junto a la página: no esperan a otro servidor */
 @font-face {
   font-family: 'Inter';
@@ -581,12 +579,12 @@ const IGLESIAS = [
 ];
 // Una entrada por nube. iglesia: id de la iglesia · parte: Exterior / Interior
 const NUBES = [
-  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:['s0','s1',1,2,3,4].map(k => 'data/cover-esperanza-' + k + '.png'), n:[95000,285000,380000,380000,380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
+  {id:'esperanza-ext', iglesia:'esperanza', parte:'Exterior', nombre:'La Esperanza · exterior', url:'q16', descarga:'', cover:{files:['a','b','s1',1,2,3,4].map(k => 'data/cover-esperanza-' + k + '.png'), n:[40000,55000,285000,380000,380000,380000,380000]}, cov:{c:[92.082, 25.801, -96.389], R:49.25},
    puntos:'4.280.055', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/esperanza-0.png','data/esperanza-1.png'], bytes:[19260252,19260243], min:[806051.587,10004452.032,-17.29], ext:[197.102,179.61,58.701],
    mesh:{hd:{nv:1756870, nt:3256207, idx:15811832, files:['data/esperanza-malla-hd-0.png','data/esperanza-malla-hd-1.png','data/esperanza-malla-hd-2.png'], bytes:[24000000,24000000,6886316]},
          m:{nv:846076, nt:1465284, idx:7614684, files:['data/esperanza-malla-m-0.png','data/esperanza-malla-m-1.png'], bytes:[24000000,1198092]}}},
-  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:['s0','s1',1,2,3].map(k => 'data/cover-tocachi-' + k + '.png'), n:[95000,283297,378297,378297,378297]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
+  {id:'tocachi-ext', iglesia:'tocachi', parte:'Exterior', nombre:'Tocachi · exterior', url:'q16', descarga:'', cover:{files:['a','b','s1',1,2,3].map(k => 'data/cover-tocachi-' + k + '.png'), n:[40000,55000,283297,378297,378297,378297]}, cov:{c:[69.938, 19.108, -40.276], R:36.373},
    puntos:'2.269.890', formato:'E57 original · versión web reducida', crs:'UTM zona 17 Sur (WGS84)',
    files:['data/tocachi-ext-p0-0.png'], bytes:[20429010], min:[801830.864, 10004967.843, -15.522], ext:[134.139, 86.813, 43.583],
    mesh:{hd:{nv:1560116, nt:2999994, idx:14041044, files:['data/tocachi-ext-malla-hd-0.png', 'data/tocachi-ext-malla-hd-1.png', 'data/tocachi-ext-malla-hd-2.png'], bytes:[24000000, 24000000, 2040972]},
@@ -1311,7 +1309,7 @@ hero.classList.add('split'); paneRects(cv.clientWidth, cv.clientHeight);
   hero.classList.add('waiting');
   // las dos portadas llegan por partes: la primera de cada una ya gira y las demás la van llenando
   const C = COVER.map(id => NUBES.find(x => x.id === id)); makePair(C);
-  const lim = C.map((n, i) => MOB ? (i ? 3 : 4) : n.cover.n.length); let shown = false;
+  const lim = C.map((n, i) => MOB ? (i ? 4 : 5) : n.cover.n.length); let shown = false;
   const reveal = () => { if (shown || !pair.children.every(o => o.userData.m)) return; shown = true; hero.classList.remove('waiting'); if (!hero.classList.contains('exploring')) hide(); showPair(!hero.classList.contains('exploring')); };
   // primero una parte muy liviana de cada iglesia (aparecen al instante); luego todas las demás a la vez, sumándose según llegan
   await Promise.all(C.map((n, i) => getChunk(n, 0, i).then(d => addChunk(i, d)).catch(() => {}))); reveal();
